@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Log — 투자 자산 기록</title>
+<style>
+*{box-sizing:border-box}
+:root{
+--ink:#192238;--muted:#8490a4;--line:#e9edf3;
+--purple:#6854e5;--red:#e34855;--blue:#3475d8;
+--lightred:#ffb5bb;--lightblue:#a7c9fa;
+--green:#13a18c;--orange:#e78a22
+}
+body{margin:0;background:#f5f7fb;color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button{transition:background .16s,transform .16s}
+button:active{transform:scale(.98)}
+button:disabled{cursor:default;opacity:.35}
+button:focus-visible,select:focus-visible{outline:3px solid #c4bbff;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1210px;margin:auto;padding:0 28px}
+.flex,.brand,.actions,.tabs,.navrow,.currency,.exchange,.currencybox,.period,.sim,.price,.item,.legend,.filterbar,.datectrl,.monthlegend,.yearpick,.eventlabel,.viewmode,.comparelegend{display:flex;align-items:center}
+.flex,.navrow{justify-content:space-between;gap:12px}
+.brandrow{height:76px}
+.brand{gap:10px;font-size:23px;font-weight:850;letter-spacing:-1px}
+.logo{background:var(--purple);border-radius:12px;width:37px;height:37px;display:grid;place-items:center}
+.badge{font-size:11px;font-weight:700;letter-spacing:0;background:#f0edff;color:#6651d8;padding:6px 10px;border-radius:7px;white-space:nowrap}
+.today{font-size:13px;color:#738097}
+.actions{gap:13px}
+.tabs{gap:25px}
+.tabs button{display:flex;align-items:center;gap:7px;padding:15px 2px 16px;font-size:15px;font-weight:700;color:#8a94a7;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.active{color:var(--purple);border-color:var(--purple)}
+.tabs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.currencybox{gap:15px;padding-bottom:8px}
+.currency,.period,.viewmode{padding:4px;background:#f2f3f8;border:1px solid #eceef5;border-radius:11px;gap:3px}
+.currency button,.period button,.viewmode button{font-size:13px;font-weight:650;color:#8792a7;padding:8px 15px;border-radius:8px;white-space:nowrap}
+.currency button.active,.period button.active,.viewmode button.active{color:#604bdb;background:white;box-shadow:0 2px 5px #25346b14}
+.exchange{gap:6px;font-size:12px;color:#8994a6;white-space:nowrap}
+.exchange b{font-weight:650;color:#59677e}
+main{padding-top:28px!important;padding-bottom:30px!important}
+.head{margin-bottom:19px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:800;letter-spacing:-1px}
+h2{font-size:17px;letter-spacing:-.65px}
+h3{font-size:15px;letter-spacing:-.4px}
+.muted,small{color:var(--muted);font-size:12px;font-weight:500}
+.sub{font-size:13px;color:#7c889d;line-height:1.65;margin-top:5px}
+.sim{background:#6855e5;color:white;padding:11px 16px;border-radius:11px;gap:7px;font-size:13px;font-weight:700;white-space:nowrap}
+.sim:hover{background:#503bc8}
+.reset{font-size:12px;color:#8791a5;padding:5px}
+.card{background:white;border:1px solid #e8ebf2;border-radius:20px;padding:24px;box-shadow:0 3px 7px #24395703;min-width:0}
+.topgrid{display:grid;grid-template-columns:1.9fr 1fr;gap:16px;margin-bottom:16px}
+.label{color:#68758c;font-weight:600;font-size:14px}
+.amount{font-size:clamp(29px,4vw,39px);font-weight:800;letter-spacing:-1.6px;margin:9px 0 7px;line-height:1.2}
+.amount .unit{font-size:.68em;margin-left:3px}
+.price{gap:7px;font-size:14px;font-weight:700;flex-wrap:wrap}
+.up{color:var(--red)}
+.down{color:var(--blue)}
+.flat{color:#778299}
+.pill{padding:4px 8px;border-radius:6px;font-size:12px;background:#fff0f1}
+.down.pill{background:#ebf3ff}
+.flat.pill{background:#f1f3f6}
+.period,.viewmode{padding:3px;border-radius:10px;gap:2px}
+.period button,.viewmode button{font-size:12px;padding:7px 11px}
+.chartbar{margin-top:20px;flex-wrap:wrap;gap:10px}
+.chart{position:relative;margin-top:14px}
+.chart svg{display:block;width:100%;height:185px;overflow:visible;touch-action:pan-y}
+.axis{display:flex;justify-content:space-between;color:#939db0;font-size:11px;margin:7px 0 0}
+.tip{position:absolute;pointer-events:none;background:#212941;color:white;border-radius:9px;padding:10px 13px;z-index:3;font-size:12px;line-height:1.8;top:3px;white-space:nowrap;box-shadow:0 5px 15px #18283d20}
+.chartinfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin-top:15px;color:#8490a4;font-size:12px}
+.chartinfo b{margin-left:5px}
+.comparelegend{gap:15px;flex-wrap:wrap;margin-top:14px;color:#67758b;font-size:12px}
+.comparelegend span{display:flex;align-items:center;gap:6px}
+.linekey{width:21px;border-top:3px solid #705ae8;border-radius:2px;display:inline-block}
+.linekey.gray{border-top:2px dashed #8995ad}
+.linekey.nasdaq{border-top:2px solid #13a18c}
+.comparemetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;padding:15px 0;border-top:1px solid var(--line)}
+.comparemetrics>div{border-right:1px solid var(--line);padding-left:4px}
+.comparemetrics>div:last-child{border:0}
+.comparemetrics small{display:block;font-size:11px;margin-bottom:6px}
+.comparemetrics strong{font-size:18px;letter-spacing:-.6px}
+.comparefoot{background:#f7f8fc;border-radius:12px;padding:13px 15px;color:#77849a;font-size:12px;line-height:1.8}
+.comparefoot .reference{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#5d6b84;margin-bottom:5px}
+.comparefoot .reference b{font-size:14px}
+.donutbox{display:flex;justify-content:center;padding:28px 0 26px}
+.donut{width:176px;height:176px;border-radius:50%;display:grid;place-items:center}
+.hole{width:134px;height:134px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.hole strong{font-size:25px}
+.alloc{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.alloc>div{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+.alloc b{margin-left:auto;font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.count{color:var(--purple);margin-left:5px;font-size:15px}
+.tablecard{padding:23px 24px 12px;margin-bottom:16px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:13px}
+th{font-weight:500;color:#8994a6;font-size:12px;padding:20px 11px 13px}
+td{padding:14px 11px;font-weight:600;border-top:1px solid #eef1f5}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+.item{gap:10px}
+.item strong{display:block;font-size:14px}
+.item small,td small{display:block;margin-top:4px;font-size:11px}
+.icon{height:36px;width:36px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:850;flex-shrink:0;letter-spacing:-.7px}
+tr:hover td{background:#fafbfe}
+.cashline{margin-top:15px;border-top:1px solid var(--line);padding-top:15px;font-size:12px;color:#78869b;flex-wrap:wrap}
+.cashline b{color:#39465f;margin-left:6px}
+.cashrow{background:#f8f9fc}
+.loggrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:21px 0 16px}
+.logday{border:1px solid #ebedf3;border-radius:12px;padding:14px 5px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;color:#7d899e;white-space:nowrap}
+.logday:hover{background:#f7f6ff}
+.logday.selected{background:#f4f2ff;border-color:#9c8df6;color:#6150d8;font-weight:700}
+.logday b{font-size:14px}
+.logday .logamount{font-size:11px}
+.logdetail{background:#f7f8fc;border-radius:13px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.logdetail strong{display:block;font-size:17px;margin-top:6px}
+.note{font-size:13px;color:#68748b;line-height:1.7;max-width:440px}
+footer{text-align:center;font-size:12px;color:#929daf;line-height:1.8;padding:22px 0 5px}
+.datectrl{gap:6px}
+.datectrl button{background:white;border:1px solid #e4e8f0;padding:8px 13px;border-radius:9px;font-size:13px;font-weight:600}
+.datectrl button:hover:not(:disabled){background:#f1eeff;color:var(--purple)}
+.legend{gap:16px;font-size:12px;color:#68758c;flex-wrap:wrap}
+.legend span,.eventlabel{display:flex;gap:6px;align-items:center}
+.filterbar{gap:7px;flex-wrap:wrap;margin:19px 0 0}
+.filterbar button{display:flex;align-items:center;gap:7px;border:1px solid #e8ebf2;background:#fff;border-radius:9px;padding:8px 13px;color:#758198;font-weight:600;font-size:12px}
+.filterbar button b{font-size:11px;opacity:.8}
+.filterbar button.active{background:var(--tint);border-color:var(--border);color:var(--tone)}
+.filterbar button:hover{background:var(--tint)}
+.timeline{margin-top:20px}
+.trow{display:grid;grid-template-columns:150px repeat(7,minmax(0,1fr));align-items:stretch;position:relative}
+.trow+.trow{border-top:1px solid #f0f2f6}
+.tname{display:flex;align-items:center;min-height:78px;padding-right:8px}
+.tday{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-height:70px;color:#8995a8;font-size:12px}
+.tday b{font-size:17px;color:#414c63}
+.tday.now{border-radius:12px 12px 0 0}
+.tday.now b{background:var(--purple);color:white;border-radius:50%;width:29px;height:29px;display:grid;place-items:center}
+.now{background:#f4f2ff;color:var(--purple)}
+.track{position:relative;display:flex;align-items:center;justify-content:center;border-left:1px dashed #ebedf3}
+.track:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#e5e9f2}
+.track.now:before{background:#d9d2ff}
+.point{position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%}
+.point:before{content:"";width:13px;height:13px;border:3px solid white;background:var(--c);border-radius:50%;box-shadow:0 0 0 1px var(--c)}
+.point:hover:before,.point.chosen:before{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 19%,transparent);transform:scale(1.13)}
+.point.future:before{background:white;border:3px solid var(--c);box-shadow:0 0 0 3px white;width:11px;height:11px}
+.point.future.chosen:before,.point.future:hover:before{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 20%,transparent)}
+.pointtext{position:absolute;top:35px;white-space:nowrap;font-size:10px;font-weight:650;color:var(--c)}
+.trow:last-child .now{border-radius:0 0 12px 12px}
+.eventcard{margin-top:16px;border-color:var(--eventborder,#ded9fb);position:relative;overflow:hidden;scroll-margin-top:14px}
+.eventcard:before{content:"";position:absolute;top:0;left:0;bottom:0;width:4px;background:var(--eventcolor)}
+.eventcard h2{font-size:21px;margin:17px 0 9px;line-height:1.45}
+.eventcard p{font-size:14px;line-height:1.9;color:#59667d}
+.eventlabel{font-size:12px;font-weight:700;flex-wrap:wrap}
+.eventfoot{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:35px;flex-wrap:wrap}
+.eventfoot b{display:block;margin-top:5px}
+.eventtype{padding:5px 9px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;background:var(--tint);color:var(--tone);font-size:12px;font-weight:700}
+.filingbox{background:#fff8ee;border:1px solid #f8e8ce;border-radius:13px;padding:17px 19px;display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:18px 0}
+.filingbox small{color:#a27a45;display:block;font-size:11px;margin-bottom:7px}
+.filingbox strong{font-size:14px;color:#71491b;line-height:1.6}
+.filingnote{color:#9a805e;font-size:12px;line-height:1.7;margin-top:12px}
+.list{margin-top:16px}
+.newsrow{width:100%;padding:16px 0;text-align:left;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+.newsrow:last-child{border:0;padding-bottom:0}
+.newsrow:hover{color:var(--purple)}
+.newsrow .when{font-size:12px;color:#8995a8;min-width:44px}
+.newsrow .arrow{margin-left:auto;color:#9ba5b6;font-size:18px}
+.newsrow strong{font-size:13px;line-height:1.5}
+.newsrow.selected{color:var(--tone)}
+.newsrow .eventtype{min-width:80px;justify-content:center}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#252c43;color:white;font-size:13px;padding:13px 20px;border-radius:13px;z-index:10;box-shadow:0 5px 20px #0002;white-space:nowrap;max-width:95vw}
+.yearpick{background:white;border:1px solid #e1e6ef;border-radius:12px;padding:4px;gap:5px}
+.yearpick select{font-size:17px;font-weight:800;padding:6px 8px;background:white;color:#29364f;outline-offset:1px}
+.yearpick button{padding:8px 12px;font-size:19px;line-height:1;color:#7a86a0;border-radius:8px}
+.yearpick button:hover:not(:disabled){background:#f1eeff;color:var(--purple)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.kpi{padding:20px}
+.kpi .kname{font-size:13px;color:#77849a;font-weight:600}
+.kpi .kvalue{font-weight:800;font-size:clamp(18px,2.1vw,25px);letter-spacing:-.9px;margin:10px 0 7px;white-space:nowrap}
+.kpi .kdesc{font-size:12px;color:#929caf;line-height:1.5}
+.kpi.primary{background:#edeaff;border-color:#e3ddff}
+.kpi.primary .kname{color:#6755c9}
+.monthlegend{gap:16px;flex-wrap:wrap;font-size:12px;color:#67758b;margin:18px 0 12px}
+.monthlegend span{display:flex;align-items:center;gap:6px}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.reportchart{overflow-x:auto;padding-bottom:4px}
+.chartinside{min-width:880px}
+.monthsvg{display:block;width:100%;height:auto;overflow:visible}
+.mgroup{cursor:pointer;outline:none}
+.mgroup:hover .hit,.mgroup:focus .hit{fill:#ebe7ff;fill-opacity:.4}
+.mgroup .mname{fill:#6b778d;font-weight:600;font-size:13px}
+.mgroup.selected .mname{fill:#6049d7;font-weight:800}
+.chartcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#8a96ab;line-height:1.7}
+.monthdetail{margin-top:16px;background:#fafbfe;border:1px solid #e8ebf4;border-radius:15px;padding:20px}
+.detailgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:20px 0}
+.detailgrid>div{border-right:1px solid #e6eaf2}
+.detailgrid>div:last-child{border:0}
+.detailgrid span{display:flex;align-items:center;gap:6px;font-size:12px;color:#77849a;font-weight:600}
+.detailgrid strong{font-size:18px;display:block;margin-top:8px;letter-spacing:-.5px}
+.detailgrid small{display:block;font-size:11px;margin-top:5px;line-height:1.6}
+.tradebox{background:white;border:1px solid #e8ebf3;padding:16px;border-radius:12px;line-height:1.75;font-size:13px;color:#5d6980}
+.tradebox h3{color:#2c3953;margin-bottom:9px;font-size:14px}
+.tradeline{display:flex;justify-content:space-between;gap:12px;padding:5px 0;flex-wrap:wrap}
+.tradeline b{white-space:nowrap}
+.tradefoot{border-top:1px solid #edf0f5;padding-top:11px;margin-top:9px;font-size:12px;line-height:1.9}
+.calcbox{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;color:#63718a;font-size:12px}
+.calcbox b{font-size:14px;color:#35415b}
+.reporttable{margin-top:16px}
+.reporttable th{font-size:11px;line-height:1.6;vertical-align:bottom}
+.reporttable td{font-size:12px;padding:15px 10px}
+.reporttable tbody tr{cursor:pointer}
+.reporttable tbody tr.selected td{background:#f1eeff}
+.reporttable tbody tr:hover td{background:#f6f5ff}
+.reporttable tr td:first-child,.reporttable tr th:first-child{position:sticky;left:0;background:white;z-index:1;padding:13px 10px}
+.reporttable tbody tr.selected td:first-child{background:#f1eeff;color:#614bd7}
+.reporttable tfoot td{background:#f5f7fc;font-weight:800;border-top:2px solid #e4e8f1}
+.reporttable tfoot td:first-child{background:#f5f7fc}
+.monthbtn{font-weight:700;padding:3px 0;white-space:nowrap}
+.refcol{border-left:1px dashed #dfe4ed}
+.tablehint{color:#8290a7;font-size:12px;line-height:1.8;margin-top:15px}
+.rules{margin-top:16px}
+.rules summary{cursor:pointer;list-style:none;font-weight:700;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rules summary:after{content:"＋";font-size:20px;color:#8979e7}
+.rules[open] summary:after{content:"−"}
+.rulegrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin-top:20px}
+.rulegrid h3{font-size:13px;margin-bottom:6px}
+.rulegrid p{font-size:13px;color:#69778d;line-height:1.85}
+.linkbtn{color:var(--purple);font-size:12px;font-weight:650;background:#f1eeff;border-radius:8px;padding:8px 11px}
+.tabletitle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.status{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;white-space:nowrap}
+.status.paid{background:#e8f7f1;color:#16856c}
+.status.expected{background:#f0edff;color:#7259d7}
+.hatch{background:repeating-linear-gradient(135deg,#a7a0d8 0px,#a7a0d8 2px,#f2efff 2px,#f2efff 5px);border:1px solid #a6a0d3}
+.divlegend{justify-content:space-between;gap:14px;flex-wrap:wrap}
+.divlegend .monthlegend{margin:16px 0}
+.divdetailtable{background:white;border:1px solid #e9edf3;border-radius:12px;padding:0 15px 4px}
+.divdetailtable th{padding-top:14px}
+.divdetailtable td{font-size:13px}
+.divdetailtable .icon{width:30px;height:30px;border-radius:9px;font-size:13px}
+.divdetailtable .item strong{font-size:13px}
+.divmoney{color:#6450d8}
+@media(max-width:1050px){
+.wrap{padding-left:18px;padding-right:18px}
+.tabs{gap:17px}
+.currencybox{gap:9px}
+.currency button{padding:7px 10px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi .kvalue{font-size:23px}
+.navrow{flex-wrap:wrap;gap:0}
+.tabs{width:100%;gap:24px}
+.currencybox{width:100%;justify-content:space-between;padding:11px 0}
+}
+@media(max-width:900px){
+.topgrid{grid-template-columns:1fr}
+.donutarea{display:flex;align-items:center;gap:30px}
+.alloc{flex:1}
+.donutbox{padding:20px 0 5px}
+.loggrid{overflow-x:auto;grid-template-columns:repeat(7,minmax(108px,1fr))}
+.trow{grid-template-columns:125px repeat(7,minmax(0,1fr))}
+.card{padding:20px}
+.timelinecard>.flex{flex-wrap:wrap}
+.exchange{font-size:11px}
+.detailgrid{grid-template-columns:1fr 1fr}
+.detailgrid>div:nth-child(2){border:0}
+}
+@media(max-width:650px){
+.tabs{gap:0;justify-content:space-between}
+.tabs button{font-size:13px;gap:4px}
+.tabs button svg{width:15px}
+.divlegend .monthlegend{margin:7px 0}
+.comparemetrics{grid-template-columns:1fr 1fr;gap:15px}
+.comparemetrics>div:nth-child(2){border:0}
+}
+@media(max-width:580px){
+.wrap{padding-left:13px;padding-right:13px}
+.brandrow{height:63px}.brand{font-size:21px}.today{display:none}
+.tabs button svg{display:none}
+.tabs button{font-size:13px}
+main{padding-top:22px!important}
+h1{font-size:21px}.sub{font-size:12px}
+.head .actions{gap:6px}
+.card{padding:17px;border-radius:16px}
+.sim{padding:10px 12px;font-size:12px}
+.amount{font-size:32px}
+.donutarea{gap:18px}.donut{width:120px;height:120px}.hole{width:91px;height:91px}
+.hole strong{font-size:20px}.alloc{grid-template-columns:1fr;gap:9px;margin-top:15px}
+.period{width:100%;justify-content:space-between}
+.period button{padding:7px 5px;flex:1;font-size:12px}
+.viewmode button{font-size:11px;padding:7px 9px}
+.chart svg{height:165px}
+.comparemetrics strong{font-size:17px}
+.comparelegend{gap:10px;font-size:11px}
+th,td{padding-left:9px;padding-right:9px}
+.timelinecard{padding:14px 9px}
+.trow{grid-template-columns:76px repeat(7,minmax(0,1fr))}
+.tname .icon{display:none}
+.tname .item strong{font-size:11px;letter-spacing:-.6px}
+.tname .item small{font-size:10px}
+.tday{font-size:10px}.tday b{font-size:14px}
+.tname{min-height:68px}
+.point{width:100%;height:38px}
+.point:before{width:11px;height:11px}
+.pointtext{font-size:9px;top:34px}
+.legend{gap:10px;font-size:11px}
+.filterbar{gap:5px}
+.filterbar button{font-size:11px;padding:7px 9px;gap:5px}
+.eventcard h2{font-size:18px}
+.logdetail{gap:14px}
+.logdetail strong{font-size:15px}
+.logday{padding:12px 5px}
+.newsrow{gap:8px}
+.newsrow .when{min-width:37px;font-size:11px}
+.newsrow .eventtype{min-width:0;font-size:10px;padding:5px 6px;white-space:nowrap}
+.newsrow .eventtype .dot{display:none}
+.newsrow strong{font-size:12px}
+.filingbox{grid-template-columns:1fr 1fr;padding:14px;gap:12px}
+.filingbox strong{font-size:13px}
+.eventfoot{gap:20px}
+.kpis{gap:9px}
+.kpi{padding:14px}
+.kpi .kvalue{font-size:clamp(15px,4.5vw,21px)}
+.kpi .kname,.kpi .kdesc{font-size:11px}
+.monthlegend{gap:12px;font-size:11px}
+.monthdetail{padding:13px}
+.detailgrid{gap:16px 10px}
+.detailgrid strong{font-size:15px}
+.detailgrid span{font-size:11px}
+.tradebox{padding:12px;font-size:12px}
+.rulegrid{grid-template-columns:1fr}
+.yearpick select{font-size:15px}
+.yearpick button{padding:7px 9px}
+}
+@media(max-width:370px){
+.tabs button{font-size:11px}
+.currency button{padding:7px 8px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="flex brandrow">
+<div class="brand">
+<div class="logo">
+<svg width="25" height="25" viewBox="0 0 26 26" fill="none">
+<path d="M4 20V14M10 20V10M16 20V13M22 20V5" stroke="white" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M3 9L10 4L16 7L22 2" stroke="#d8d1ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>Stock Log
+</div>
+<div class="actions">
+<span class="today" id="headerDate">2026년 12월 21일 (월)</span>
+<span class="badge">가상 데이터 · 미리보기</span>
+</div>
+</div>
+<div class="navrow">
+<nav class="tabs" aria-label="주요 메뉴">
+<button class="active" onclick="switchTab(0)" aria-pressed="true">
+<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+자산 현황</button>
+<button onclick="switchTab(1)" aria-pressed="false">
+<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5M17 3v5M3 11h18M7 15h5M15 17h2"/></svg>
+기업 타임라인</button>
+<button onclick="switchTab(2)" aria-pressed="false">
+<svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-5M12 16V5M17 16V8"/></svg>
+월별 성적표</button>
+<button onclick="switchTab(3)" aria-pressed="false">
+<svg viewBox="0 0 24 24"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v5c0 1.6 2.7 3 6 3M3 11v5c0 1.6 2.7 3 6 3M15 6v3"/><circle cx="16" cy="16" r="6"/><path d="M16 13v6M14.5 14h2.2a1 1 0 0 1 0 2h-1.4a1 1 0 0 0 0 2h2.2"/></svg>
+배당금</button>
+</nav>
+<div class="currencybox">
+<div class="exchange">가상 환율 <b>$1 = ₩1,450</b></div>
+<div class="currency" role="group" aria-label="표시 통화">
+<button id="krwBtn" class="active" aria-pressed="true" onclick="setCurrency('KRW')">₩ 원화</button>
+<button id="usdBtn" aria-pressed="false" onclick="setCurrency('USD')">$ 달러</button>
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<section id="assets">
+<div class="flex head">
+<div><h1>내 자산</h1><p class="sub" id="assetDate"></p></div>
+<div class="actions">
+<button class="reset" onclick="resetSim()">초기화</button>
+<button class="sim" onclick="simulate()">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
+시세 시뮬레이션</button>
+</div>
+</div>
+<div class="topgrid">
+<div class="card">
+<div class="flex">
+<div class="label" id="totalLabel"></div>
+<div class="viewmode" id="viewmode" role="group" aria-label="그래프 표시 방식">
+<button class="active" onclick="setView(0)" aria-pressed="true">평가액</button>
+<button onclick="setView(1)" aria-pressed="false">수익률 비교</button>
+</div>
+</div>
+<div class="amount" id="amount" aria-live="polite"></div>
+<div id="daily" class="price"></div>
+<div class="flex chartbar">
+<div class="period" id="periods" role="group" aria-label="조회 기간">
+<button onclick="period(0)">1주</button>
+<button class="active" onclick="period(1)">1개월</button>
+<button onclick="period(2)">3개월</button>
+<button onclick="period(3)">6개월</button>
+<button onclick="period(4)">1년</button>
+</div>
+<small id="rangeDays"></small>
+</div>
+<div class="comparelegend" id="comparelegend" hidden>
+<span><i class="linekey"></i>내 전체 자산</span>
+<span><i class="linekey gray"></i>S&amp;P 500</span>
+<span><i class="linekey nasdaq"></i>나스닥 종합지수</span>
+<span class="muted" style="margin-left:auto">시작점 = 100</span>
+</div>
+<div class="chart">
+<div class="tip" id="tip" hidden></div>
+<svg id="plot" viewBox="0 0 600 190" preserveAspectRatio="none" aria-label="가상 자산 평가액 추이"></svg>
+<div class="axis" id="axis"></div>
+</div>
+<div class="chartinfo" id="chartinfo"></div>
+<div id="comparebox" hidden>
+<div class="comparemetrics" id="comparemetrics"></div>
+<div class="comparefoot">
+<div class="reference"><span>참고 · 주식만의 수익률</span><b id="stockOnly"></b></div>
+<div id="compareNote"></div>
+</div>
+</div>
+<div class="flex cashline" id="cashline"></div>
+</div>
+<div class="card">
+<div class="flex"><h2>보유 비중</h2><small>현금 포함</small></div>
+<div class="donutarea">
+<div class="donutbox">
+<div class="donut" id="donut">
+<div class="hole"><small>보유 종목</small><strong>6개</strong></div>
+</div>
+</div>
+<div class="alloc" id="alloc"></div>
+</div>
+</div>
+</div>
+<div class="card tablecard">
+<div class="flex">
+<h2>보유 주식 <span class="count">6</span></h2>
+<small id="tableUnit"></small>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>종목명</th><th>보유 수량</th><th>현재가</th><th>일간 등락률</th><th>평가액</th><th>일간 변동</th></tr></thead>
+<tbody id="holdings"></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<div class="flex">
+<h2>일별 자산 로그</h2>
+<div class="datectrl">
+<button id="logPrev" onclick="moveLog(-7)" aria-label="이전 주">‹</button>
+<button onclick="logOffset=0;selectedLog=0;renderLog()">오늘</button>
+<button id="logNext" onclick="moveLog(7)" aria-label="다음 주">›</button>
+</div>
+</div>
+<p class="sub" id="logSubtitle"></p>
+<div class="loggrid" id="days"></div>
+<div class="logdetail" id="logdetail"></div>
+</div>
+</section>
+
+<section id="events" hidden>
+<div class="flex head">
+<div>
+<h1>기업 타임라인</h1>
+<p class="sub">보유 기업의 실적, 뉴스, 공시를 날짜별로 모았어요.</p>
+</div>
+<div class="datectrl">
+<button onclick="moveTime(-7)" aria-label="이전 7일">‹</button>
+<button onclick="timeOffset=0;chosen=defaultDisclosure;renderTime()">오늘</button>
+<button onclick="moveTime(7)" aria-label="다음 7일">›</button>
+</div>
+</div>
+<div class="card timelinecard">
+<div class="flex">
+<h2 id="range"></h2>
+<div class="legend">
+<span><i class="dot" style="background:#7358e8"></i>실적 발표</span>
+<span><i class="dot" style="background:#13a18c"></i>주요 뉴스</span>
+<span><i class="dot" style="background:#e78a22"></i>기업 공시</span>
+<span><i class="dot" style="border:2px solid #8592a6"></i>예정</span>
+</div>
+</div>
+<div class="filterbar" id="filters"></div>
+<div class="timeline" id="timeline"></div>
+<p class="sub" style="margin-top:17px;text-align:center">날짜별 점을 누르면 아래에서 상세 내용을 확인할 수 있어요.</p>
+</div>
+<div class="card eventcard" id="eventDetail" aria-live="polite"></div>
+<div class="card list">
+<div class="flex"><h2 id="listTitle">기간 내 전체 일정</h2><small id="eventCount"></small></div>
+<div id="eventList"></div>
+</div>
+</section>
+
+<section id="report" hidden>
+<div class="flex head">
+<div><h1>월별 성적표</h1><p class="sub" id="reportDate"></p></div>
+<div class="yearpick">
+<button id="prevYear" onclick="changeYear(reportYear-1)" aria-label="이전 연도">‹</button>
+<select id="yearSelect" aria-label="성적표 연도 선택" onchange="changeYear(Number(this.value))">
+<option value="2025">2025년</option><option value="2026" selected>2026년</option>
+</select>
+<button id="nextYear" onclick="changeYear(reportYear+1)" aria-label="다음 연도">›</button>
+</div>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="card">
+<div class="tabletitle">
+<div><h2 id="reportTitle"></h2><p class="sub" id="reportSub"></p></div>
+<button class="linkbtn" onclick="selectMonth(1,true)">2월 부분 매도 예시</button>
+</div>
+<div class="monthlegend">
+<span><i class="swatch" style="background:#e34855"></i>실현 수익</span>
+<span><i class="swatch" style="background:#ffb5bb"></i>미실현 수익</span>
+<span><i class="swatch" style="background:#3475d8"></i>실현 손실</span>
+<span><i class="swatch" style="background:#a7c9fa"></i>미실현 손실</span>
+</div>
+<div class="reportchart" id="reportchart">
+<div class="chartinside"><svg class="monthsvg" id="monthsvg" viewBox="0 0 1100 365" aria-label="월별 실현 및 미실현 손익 누적 막대그래프"></svg></div>
+</div>
+<div class="chartcaption">
+<span id="chartunit"></span><span>막대를 선택하면 월별 계산 내역이 열립니다.</span>
+</div>
+<div class="monthdetail" id="monthdetail" aria-live="polite"></div>
+</div>
+<div class="card reporttable">
+<div class="tabletitle">
+<div><h2 id="statementTitle"></h2><p class="sub">월초 원금 + 월간 총손익 = 월말 자산</p></div>
+<span class="badge" id="reportunit"></span>
+</div>
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>월</th><th>월초 원금<br>기초 자산</th><th>실현 손익<br>월간 매도분</th><th>미실현 손익<br>보유분 변화</th><th>총손익</th><th>수익률</th><th>월말 자산<br>현금 포함</th><th>월말 현금</th><th class="refcol">매수가 기준<br>확정 손익¹</th></tr>
+</thead>
+<tbody id="monthrows"></tbody>
+<tfoot id="yearfoot"></tfoot>
+</table>
+</div>
+<div class="tablehint">
+¹ 매수가 기준 확정 손익은 참고용입니다. 이전 달 평가변화를 포함하므로 월간 총손익에 다시 더하지 않습니다.<br>
+월말 현금은 월말 자산에 포함되어 있습니다. 표시 금액은 반올림하며 계산은 반올림 전 금액으로 수행합니다.
+</div>
+</div>
+<details class="card rules" open>
+<summary>계산 기준과 가정</summary>
+<div class="rulegrid">
+<div><h3>월초 원금과 수익률</h3><p>월초 원금은 전월 말 주식 평가액과 현금의 합계입니다. 월간 수익률은 총손익을 월초 원금으로 나누어 계산합니다. 연간 수익률은 연초 자산을 분모로 사용합니다.</p></div>
+<div><h3>실현 손익의 월간 기여</h3><p>매도 수량 × (매도가 − 월초 주가)입니다. 이전 달까지 보유하면서 발생한 평가변화는 이번 달에 다시 반영하지 않습니다.</p></div>
+<div><h3>미실현 손익의 월간 기여</h3><p>월말 보유 수량 × (월말 주가 − 월초 주가)입니다. 가상 포트폴리오는 신규 매수 없이 기존 보유분만 일부 매도합니다.</p></div>
+<div><h3>매수가 기준 확정 손익</h3><p>매도 수량 × (매도가 − 최초 매수가)입니다. 전체 보유기간 손익이며 월간 매도분 기여와 별도로 표시합니다.</p></div>
+<div><h3>현금 및 비용 처리</h3><p>매도대금 전액을 현금에 반영합니다. 추가 입출금, 배당 입금, 현금 이자, 거래 수수료, 세금은 제외합니다. 배당 탭은 별도의 시연용 데이터입니다.</p></div>
+<div><h3>연도별 기준일과 환율</h3><p id="yearRule"></p></div>
+</div>
+</details>
+</section>
+
+<section id="dividends" hidden>
+<div class="flex head">
+<div>
+<h1>배당금</h1>
+<p class="sub" id="divDate"></p>
+</div>
+<div class="yearpick">
+<button id="divPrev" onclick="changeDivYear(divYear-1)" aria-label="이전 연도">‹</button>
+<select id="divYearSelect" aria-label="배당 연도 선택" onchange="changeDivYear(Number(this.value))">
+<option value="2025">2025년</option>
+<option value="2026" selected>2026년</option>
+</select>
+<button id="divNext" onclick="changeDivYear(divYear+1)" aria-label="다음 연도">›</button>
+</div>
+</div>
+<div class="kpis" id="divKpis"></div>
+<div class="card">
+<div class="tabletitle">
+<div>
+<h2 id="divTitle"></h2>
+<p class="sub">기업별 세후 배당금 · 가상 지급일 기준</p>
+</div>
+<span class="badge">가상 기준일 2026.06.01</span>
+</div>
+<div class="flex divlegend">
+<div class="monthlegend" id="companyLegend"></div>
+<div class="monthlegend">
+<span><i class="swatch" style="background:#77869e"></i>수령</span>
+<span><i class="swatch hatch"></i>예상</span>
+</div>
+</div>
+<div class="reportchart" id="divChartScroll">
+<div class="chartinside">
+<svg class="monthsvg" id="divSvg" viewBox="0 0 1100 355" aria-label="월별 기업별 배당금 누적 막대그래프"></svg>
+</div>
+</div>
+<div class="chartcaption">
+<span id="divChartUnit"></span>
+<span>막대를 선택해 기업별 배당 내역을 확인하세요.</span>
+</div>
+<div class="monthdetail" id="divDetail" aria-live="polite"></div>
+</div>
+<div class="card reporttable">
+<div class="tabletitle">
+<div>
+<h2 id="divStatementTitle"></h2>
+<p class="sub">월별·기업별 세후 배당금</p>
+</div>
+<span class="badge" id="divUnit"></span>
+</div>
+<div class="tablewrap">
+<table>
+<thead id="divHead"></thead>
+<tbody id="divRows"></tbody>
+<tfoot id="divFoot"></tfoot>
+</table>
+</div>
+<div class="tablehint">
+수령액과 예상액은 서로 다른 지급 건으로 구분합니다. 예상액은 실제 입금액에 포함되지 않습니다.<br>
+금액은 기업별 세후 금액을 합산하며 원화와 달러의 표시 단위에 따라 반올림 차이가 발생할 수 있습니다.
+</div>
+</div>
+<details class="card rules" open>
+<summary>배당금 계산 기준과 가정</summary>
+<div class="rulegrid">
+<div>
+<h3>가상 기준일</h3>
+<p>2026년 6월 1일입니다. 2025년 전체와 2026년 1~5월은 가상 수령 기록입니다. 2026년 6~12월은 가상 예상액입니다.</p>
+</div>
+<div>
+<h3>예상 배당금</h3>
+<p>현재 가상 보유 수량 × 가상 주당 배당금 × 85%로 계산합니다. 보유 수량과 주당 배당금이 유지된다고 가정합니다.</p>
+</div>
+<div>
+<h3>세금 및 환율</h3>
+<p>UI 시연을 위해 모든 종목에 일괄 15% 원천징수를 가정합니다. 실제 과세 기준과 다를 수 있습니다. 고정 가상 환율은 1달러당 1,450원입니다.</p>
+</div>
+<div>
+<h3>수령액과 예상액 구분</h3>
+<p>지급 건별로 수령 여부를 구분합니다. 같은 달에 수령과 예정이 함께 있으면 각각 별도 막대로 표시합니다. 예상 배당은 중복 합산하지 않습니다.</p>
+</div>
+<div>
+<h3>기업별 가상 지급 일정</h3>
+<p id="divSchedule"></p>
+</div>
+<div>
+<h3>독립적인 시연 데이터</h3>
+<p>배당금 탭은 6월 기준의 별도 예시입니다. 기존 자산 및 월별 성적표의 금액은 변경하지 않습니다. 실제 계좌, 시세, Excel, 배당 공시와 연결되지 않습니다.</p>
+</div>
+</div>
+</details>
+</section>
+
+<footer id="footer">
+UI 검토용 가상 포트폴리오 · 기준일 2026년 12월 21일<br>
+실제 시세·증권 계좌·지수·배당·환율 미연결 · 자동 기록 및 외부 전송 없음<br>
+두 지수 모두 배당 제외 가상 가격지수 · 고정 가상 환율 1 USD = 1,450 KRW
+</footer>
+</main>
+<div class="toast" role="status" id="toast" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const FX=1450,DAY=86400000,ANCHOR=Date.UTC(2026,11,21);
+let currency='KRW',activeTab=0,chartView=0;
+let reportYear=2026,selectedMonth=1;
+let periodIndex=1,logOffset=0,selectedLog=0,timeOffset=0,simCount=0;
+let divYear=2026,divMonth=5;
+
+const stocks=[
+{name:'엔비디아',sym:'NVDA',icon:'N',color:'#70b63a',bg:'#edf7e6',qty:120,base:286500,prev:278000},
+{name:'마이크로소프트',sym:'MSFT',icon:'M',color:'#4385e6',bg:'#e9f2ff',qty:40,base:694000,prev:689000},
+{name:'애플',sym:'AAPL',icon:'A',color:'#343d52',bg:'#eff1f5',qty:60,base:341000,prev:344000},
+{name:'TSMC',sym:'TSM',icon:'T',color:'#e97075',bg:'#fff0ef',qty:45,base:382000,prev:375000},
+{name:'브로드컴',sym:'AVGO',icon:'B',color:'#8960dc',bg:'#f2ecff',qty:35,base:418000,prev:421000},
+{name:'아마존',sym:'AMZN',icon:'a',color:'#eda33c',bg:'#fff5df',qty:40,base:315000,prev:312000}
+];
+stocks.forEach(s=>s.price=s.base);
+
+const date=d=>new Date(ANCHOR+d*DAY);
+const offset=t=>Math.round((t-ANCHOR)/DAY);
+const pad=n=>String(n).padStart(2,'0');
+const wd=d=>'일월화수목금토'[date(d).getUTCDay()];
+const md=d=>(date(d).getUTCMonth()+1)+'.'+pad(date(d).getUTCDate());
+const ymd=d=>`${date(d).getUTCFullYear()}.${pad(date(d).getUTCMonth()+1)}.${pad(date(d).getUTCDate())}`;
+const full=d=>`${date(d).getUTCFullYear()}년 ${date(d).getUTCMonth()+1}월 ${date(d).getUTCDate()}일 (${wd(d)})`;
+const num=n=>Math.round(n).toLocaleString('ko-KR');
+const usd=n=>(n/FX).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sign=n=>n>0?'+':n<0?'−':'';
+const pct=n=>sign(n)+Math.abs(n).toFixed(2)+'%';
+const pp=n=>sign(n)+Math.abs(n).toFixed(2)+'%p';
+const cls=n=>n>0?'up':n<0?'down':'flat';
+const money=n=>currency==='KRW'?num(n)+'원':'$'+usd(n);
+const signedMoney=n=>sign(n)+money(Math.abs(n));
+const unitName=()=>currency==='KRW'?'원화':'달러';
+const stockValue=()=>stocks.reduce((a,s)=>a+s.price*s.qty,0);
+const colored=n=>`<span class="${cls(n)}">${signedMoney(n)}</span>`;
+const sum=(a,key)=>a.reduce((s,x)=>s+x[key],0);
+
+const priceHistory=[
+[148,510,228,240,278,215],
+[157,524,237,255,292,222],
+[151,513,229,249,281,215],
+[143,502,220,235,271,208],
+[162,531,245,263,308,230],
+[174,545,252,275,319,238],
+[167,538,246,270,311,232],
+[181,555,258,289,330,244],
+[188,569,263,302,341,251],
+[176,551,251,284,327,239],
+[193,582,277,313,357,265],
+[198,584,268,319,353,255],
+[205,590,270,325,360,260],
+[218,602,280,334,367,265],
+[218,602,290,334,367,265],
+[201,590,276,325,359,255],
+[223,619,285,349,373,270],
+[232,628,301,353,385,281],
+[216,609,289,343,369,270],
+[237,652,314,362,394,284],
+[229,644,308,350,391,279],
+[251,658,323,363,405,295],
+[262,675,332,371,410,302],
+[269,682,335,376,413,307]
+].map(row=>row.map(n=>n*1000));
+
+const tradeData=[
+[2025,1,0,10,125000,175000,16],
+[2025,2,2,5,190000,212000,14],
+[2025,3,3,10,220000,265000,18],
+[2025,4,0,15,125000,181000,16],
+[2025,5,1,5,460000,510000,14],
+[2025,6,4,10,260000,288000,17],
+[2025,7,5,10,182000,257000,15],
+[2025,8,2,10,190000,282000,20],
+[2025,9,0,15,125000,164000,17],
+[2025,10,3,10,220000,335000,16],
+[2025,11,1,5,460000,557000,14],
+[2025,12,4,10,260000,389000,12],
+[2026,1,0,20,185000,235000,19],
+[2026,2,2,5,220000,320000,13],
+[2026,3,0,20,185000,192000,16],
+[2026,4,3,15,285000,365000,17],
+[2026,5,1,10,530000,590000,13],
+[2026,6,4,15,355000,350000,18],
+[2026,7,0,15,185000,252000,16],
+[2026,8,2,15,220000,340000,12],
+[2026,9,5,20,245000,315000,17],
+[2026,10,0,15,185000,239000,15],
+[2026,11,3,10,285000,395000,13],
+[2026,12,4,10,355000,440000,10]
+];
+const trades=tradeData.map(([year,month,s,q,cost,sale,day])=>({
+year,m:month-1,s,q,cost,sale,day,d:offset(Date.UTC(year,month-1,day))
+}));
+const startCash=2500000;
+const cash=startCash+trades.reduce((a,t)=>a+t.q*t.sale,0);
+const value=()=>stockValue()+cash;
+const previous=stocks.reduce((a,s)=>a+s.prev*s.qty,0)+cash;
+
+function buildAllMonths(){
+let quantities=stocks.map((s,i)=>s.qty+trades.filter(t=>t.s===i).reduce((a,t)=>a+t.q,0));
+let balance=startCash;
+const rows=[];
+for(let index=0;index<24;index++){
+const year=2025+Math.floor(index/12),m=index%12;
+const opening=priceHistory[index].slice();
+const closing=index===23?stocks.map(s=>s.price):priceHistory[index+1].slice();
+const openQty=quantities.slice();
+const cashStart=balance;
+const start=opening.reduce((a,p,i)=>a+p*quantities[i],balance);
+const tx=trades.filter(t=>t.year===year&&t.m===m);
+let realized=0,actual=0,saleCash=0;
+const operations=[];
+tx.forEach(t=>{
+const r=t.q*(t.sale-opening[t.s]);
+const a=t.q*(t.sale-t.cost);
+realized+=r;
+actual+=a;
+saleCash+=t.q*t.sale;
+quantities[t.s]-=t.q;
+operations.push({...t,r,a,open:opening[t.s],close:closing[t.s]});
+});
+balance+=saleCash;
+const contributions=closing.map((p,i)=>(p-opening[i])*quantities[i]);
+const unrealized=contributions.reduce((a,b)=>a+b,0);
+const net=realized+unrealized;
+const equity=closing.reduce((a,p,i)=>a+p*quantities[i],0);
+const end=equity+balance;
+if(end!==start+net)throw Error('월별 자산 불일치');
+if(index&&rows[index-1].end!==start)throw Error('전월 자산 이월 오류');
+rows.push({year,m,start,end,realized,actual,unrealized,net,rate:net/start*100,
+cash:balance,cashStart,equity,saleCash,opening,closing,
+openQty,closeQty:quantities.slice(),contributions,operations});
+}
+if(rows[23].end!==value())throw Error('현재 자산 불일치');
+return rows;
+}
+let allMonths=buildAllMonths();
+let months=allMonths.filter(r=>r.year===reportYear);
+
+const earliest=offset(Date.UTC(2025,0,1));
+function historyAt(d){
+if(d===0)return value();
+if(d<=earliest-1)return allMonths[0].start;
+const dt=date(d);
+const y=dt.getUTCFullYear(),m=dt.getUTCMonth();
+const row=allMonths[(y-2025)*12+m];
+const recent=[0,previous,previous-640000,previous+290000,previous-1120000,previous-1510000,previous-860000,previous-1980000];
+if(d<0&&d>=-7)return recent[-d];
+if(!row)return allMonths[0].start;
+const currentDay=dt.getUTCDate();
+const isCurrent=y===2026&&m===11;
+const daysInMonth=isCurrent?14:new Date(Date.UTC(y,m+1,0)).getUTCDate();
+const target=isCurrent?recent[7]:row.end;
+const t=currentDay/daysInMonth;
+const ripple=Math.sin(Math.PI*t)*(
+650000*Math.sin(currentDay*1.51+m+y)
++330000*Math.cos(currentDay*.69)
++550000*Math.sin(currentDay*.36+m)
+);
+return Math.round(row.start+(target-row.start)*t+ripple);
+}
+
+const periods=[
+{label:'1주',days:7},
+{label:'1개월',months:1},
+{label:'3개월',months:3},
+{label:'6개월',months:6},
+{label:'1년',months:12}
+];
+function periodStart(index){
+const p=periods[index];
+if(p.days)return -(p.days-1);
+const end=new Date(ANCHOR);
+const y=end.getUTCFullYear(),m=end.getUTCMonth()-p.months;
+const day=end.getUTCDate();
+const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+return offset(Date.UTC(y,m,Math.min(day,last)));
+}
+function benchmarkAt(d){
+const n=d+365;
+return 6000*Math.exp(
+0.00039*n+0.022*Math.sin(n/21)+0.012*Math.cos(n/9.7)
++0.005*Math.sin(n/3.2)+0.0025*Math.cos(n*1.31)
+);
+}
+function nasdaqAt(d){
+const n=d+365;
+return 18500*Math.exp(
+0.00054*n+0.033*Math.sin(n/21+.3)+0.019*Math.cos(n/10.5)
++0.009*Math.sin(n/3.1)+0.004*Math.cos(n*1.22)
+);
+}
+
+const externalFlows=new Map();
+const flowAt=d=>externalFlows.get(d)||0;
+function cashAt(d){
+return startCash+trades.reduce((a,t)=>a+(t.d<=d?t.q*t.sale:0),0);
+}
+function saleAt(d){
+return trades.reduce((a,t)=>a+(t.d===d?t.q*t.sale:0),0);
+}
+function buildComparison(dates){
+const portfolio=[100],benchmark=[100],nasdaq=[100],stockOnly=[100];
+const convert=n=>currency==='KRW'?n:n/FX;
+const indexPrice=(fn,d)=>fn(d)*(currency==='KRW'?FX:1);
+const initialSP=indexPrice(benchmarkAt,dates[0]);
+const initialNASDAQ=indexPrice(nasdaqAt,dates[0]);
+for(let i=1;i<dates.length;i++){
+const d=dates[i],prev=dates[i-1];
+const before=convert(historyAt(prev)),after=convert(historyAt(d));
+const flow=convert(flowAt(d));
+portfolio.push(portfolio[i-1]*(after-flow)/before);
+benchmark.push(100*indexPrice(benchmarkAt,d)/initialSP);
+nasdaq.push(100*indexPrice(nasdaqAt,d)/initialNASDAQ);
+const prevStocks=convert(historyAt(prev)-cashAt(prev));
+const nowStocks=convert(historyAt(d)-cashAt(d));
+const sale=convert(saleAt(d));
+stockOnly.push(stockOnly[i-1]*(prevStocks>0?(nowStocks+sale)/prevStocks:1));
+}
+return {portfolio,benchmark,nasdaq,stockOnly};
+}
+
+function company(s){
+return `<div class="item"><div class="icon" style="color:${s.color};background:${s.bg}">${s.icon}</div><div><strong>${s.name}</strong><small>${s.sym}</small></div></div>`;
+}
+function setCurrency(next){
+if(currency===next)return;
+currency=next;
+['KRW','USD'].forEach(c=>{
+const b=$(c==='KRW'?'krwBtn':'usdBtn');
+b.classList.toggle('active',currency===c);
+b.setAttribute('aria-pressed',currency===c);
+});
+if(activeTab===0)renderAssets();
+else if(activeTab===1)renderDetail();
+else if(activeTab===2)renderReport();
+else renderDividends();
+notify(`${unitName()}로 표시합니다 · 가상 환율 $1 = ₩1,450`);
+}
+function switchTab(i){
+activeTab=i;
+['assets','events','report','dividends'].forEach((id,k)=>$(id).hidden=i!==k);
+document.querySelectorAll('.tabs button').forEach((b,k)=>{
+b.classList.toggle('active',k===i);
+b.setAttribute('aria-pressed',k===i);
+});
+$('headerDate').textContent=i===3?'배당 가상 기준일 2026.06.01':'2026년 12월 21일 (월)';
+$('footer').innerHTML=i===3?
+'배당금 탭 가상 기준일 2026년 6월 1일 · 독립적인 시연 데이터<br>실제 계좌·시세·배당·Excel 미연동 · 고정 가상 환율 1 USD = 1,450 KRW':
+'UI 검토용 가상 포트폴리오 · 기준일 2026년 12월 21일<br>실제 시세·증권 계좌·지수·배당·환율 미연결 · 자동 기록 및 외부 전송 없음<br>두 지수 모두 배당 제외 가상 가격지수 · 고정 가상 환율 1 USD = 1,450 KRW';
+if(i===0)renderAssets();
+else if(i===1)renderTime();
+else if(i===2)renderReport();
+else renderDividends();
+}
+function renderAssets(){
+const total=value(),diff=total-previous;
+$('assetDate').textContent=full(0)+' 기준'+(simCount?' · 모의 시세 '+simCount+'회 반영':' · 가상 포트폴리오');
+$('totalLabel').textContent='총 평가액 · '+currency;
+$('tableUnit').textContent=unitName()+' 기준 · 모의 시세';
+$('amount').innerHTML=currency==='KRW'?num(total)+'<span class="unit">원</span>':'$'+usd(total);
+$('daily').innerHTML=`<span class="muted">어제보다</span><span class="${cls(diff)}">${signedMoney(diff)}</span><span class="pill ${cls(diff)}">${pct(diff/previous*100)}</span>`;
+$('cashline').innerHTML=`<span>주식 평가액<b>${money(stockValue())}</b></span><span>보유 현금<b>${money(cash)}</b></span>`;
+let start=0,arcs=[];
+const slices=stocks.map(s=>({sym:s.sym,color:s.color,v:s.price*s.qty}));
+slices.push({sym:'현금',color:'#aeb9cc',v:cash});
+$('alloc').innerHTML=slices.map(s=>{
+const w=s.v/total*100,end=start+w;
+arcs.push(`${s.color} ${start}% ${Math.max(start,end-.4)}%`,`white ${Math.max(start,end-.4)}% ${end}%`);
+start=end;
+return `<div><i class="dot" style="background:${s.color}"></i>${s.sym}<b>${w.toFixed(1)}%</b></div>`;
+}).join('');
+$('donut').style.background=`conic-gradient(${arcs.join(',')})`;
+$('holdings').innerHTML=stocks.map(s=>{
+const delta=s.price-s.prev;
+return `<tr><td>${company(s)}</td><td>${s.qty}주</td>
+<td>${money(s.price)}</td>
+<td class="${cls(delta)}">${pct(delta/s.prev*100)}</td>
+<td>${money(s.price*s.qty)}</td>
+<td class="${cls(delta)}">${signedMoney(delta*s.qty)}</td></tr>`;
+}).join('')+`<tr class="cashrow">
+<td><div class="item"><div class="icon" style="background:#e9edf5;color:#70809c">${currency==='KRW'?'₩':'$'}</div><div><strong>보유 현금</strong><small>기초 현금 + 매도대금</small></div></div></td>
+<td>—</td><td>—</td><td>—</td><td>${money(cash)}</td><td class="flat">${money(0)}</td></tr>`;
+renderChart();
+renderLog();
+}
+function setView(v){chartView=v;renderChart()}
+function period(i){periodIndex=i;renderChart()}
+
+function renderChart(){
+document.querySelectorAll('#periods button').forEach((b,i)=>{
+b.classList.toggle('active',periodIndex===i);
+b.setAttribute('aria-pressed',periodIndex===i);
+});
+document.querySelectorAll('#viewmode button').forEach((b,i)=>{
+b.classList.toggle('active',chartView===i);
+b.setAttribute('aria-pressed',chartView===i);
+});
+$('tip').hidden=true;
+const compare=chartView===1;
+$('comparelegend').hidden=!compare;
+$('comparebox').hidden=!compare;
+$('chartinfo').hidden=compare;
+const start=periodStart(periodIndex),length=1-start;
+const dates=Array.from({length},(_,i)=>start+i);
+const vals=dates.map(historyAt);
+const comparison=buildComparison(dates);
+const a=compare?comparison.portfolio:vals;
+const b=compare?comparison.benchmark:[];
+const c=compare?comparison.nasdaq:[];
+const all=[...a,...b,...c];
+const lo=Math.min(...all),hi=Math.max(...all);
+const padY=Math.max((hi-lo)*.13,compare?.12:10000);
+const ymin=lo-padY,ymax=hi+padY;
+const left=compare?43:5,right=594;
+const x=i=>left+i/(length-1)*(right-left);
+const y=v=>172-(v-ymin)/(ymax-ymin)*160;
+const getPoints=v=>v.map((n,i)=>[x(i),y(n)]);
+const points=getPoints(a),benchPoints=getPoints(b),nasPoints=getPoints(c);
+const pathOf=arr=>arr.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');
+const path=pathOf(points);
+const last=points[length-1];
+const delta=vals[length-1]-vals[0];
+const rate=comparison.portfolio[length-1]-100;
+$('rangeDays').textContent=`${ymd(start)} ~ ${ymd(0)}`;
+$('chartinfo').innerHTML=`
+<span>${periods[periodIndex].label}간 변동 <b class="${cls(delta)}">${signedMoney(delta)} (${pct(rate)})</b></span>
+<span>시작 평가액 <b>${money(vals[0])}</b></span>`;
+let grid='';
+if(compare){
+const ticks=[ymin+(ymax-ymin)*.12,ymin+(ymax-ymin)*.88,100];
+ticks.sort((a,b)=>a-b);
+const visible=ticks.filter(v=>v===100||Math.abs(y(v)-y(100))>17);
+grid=visible.map(v=>`
+<line x1="${left}" y1="${y(v)}" x2="${right}" y2="${y(v)}" stroke="${v===100?'#b2bdd0':'#e4e9f2'}" stroke-width="${v===100?1.25:1}" stroke-dasharray="${v===100?'0':'4 5'}"/>
+<text x="${left-6}" y="${y(v)+4}" text-anchor="end" fill="${v===100?'#65758f':'#96a2b6'}" font-size="11">${v===100?'100':v.toFixed(1)}</text>`).join('');
+}else{
+grid=[20,68,116,164].map(v=>`<path d="M5 ${v}H595" stroke="#e9edf5" stroke-dasharray="4 5"/>`).join('');
+}
+$('plot').setAttribute('aria-label',compare?'전체 자산, S&P 500, 나스닥 종합지수의 시작점 100 기준 가상 수익률 비교':'가상 자산 평가액 추이');
+$('plot').innerHTML=`
+<defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#8473f5" stop-opacity=".24"/>
+<stop offset="100%" stop-color="#8473f5" stop-opacity=".015"/>
+</linearGradient></defs>
+${grid}
+${compare?`
+<path d="${pathOf(benchPoints)}" stroke="#8995ad" stroke-width="2.1" fill="none" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<path d="${pathOf(nasPoints)}" stroke="#13a18c" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<circle cx="${right}" cy="${benchPoints[length-1][1]}" r="4.5" fill="#8995ad" stroke="white" stroke-width="1.5"/>
+<circle cx="${right}" cy="${nasPoints[length-1][1]}" r="4.5" fill="#13a18c" stroke="white" stroke-width="1.5"/>`
+:`<path d="${path} L${right} 181 L${left} 181Z" fill="url(#fill)"/>`}
+<path d="${path}" stroke="#705ae8" stroke-width="${length>100?2.1:2.8}" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+${periodIndex===0?points.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#705ae8" stroke="white" stroke-width="1.5"/>`).join(''):''}
+<circle cx="${last[0]}" cy="${last[1]}" r="10" fill="#7358e8" opacity=".13"/>
+<circle cx="${last[0]}" cy="${last[1]}" r="5.5" stroke="white" stroke-width="2" fill="#705ae8"/>
+<g id="cursor"></g>`;
+const tickCount=periodIndex===0?7:5;
+$('axis').style.paddingLeft=compare?'6%':'0';
+$('axis').innerHTML=Array.from({length:tickCount},(_,i)=>{
+const d=dates[Math.round((length-1)*i/(tickCount-1))];
+let label=md(d);
+if(periodIndex===4)label=String(date(d).getUTCFullYear()).slice(2)+'.'+pad(date(d).getUTCMonth()+1);
+return `<span>${i===tickCount-1?'오늘':label}</span>`;
+}).join('');
+if(compare){
+const mine=a[length-1]-100,sp=b[length-1]-100,nas=c[length-1]-100;
+const difference=mine-sp,only=comparison.stockOnly[length-1]-100;
+$('comparemetrics').innerHTML=`
+<div><small>내 전체 자산</small><strong class="${cls(mine)}">${pct(mine)}</strong></div>
+<div><small>S&amp;P 500</small><strong class="${cls(sp)}">${pct(sp)}</strong></div>
+<div><small>나스닥 종합지수</small><strong class="${cls(nas)}">${pct(nas)}</strong></div>
+<div><small>S&amp;P 500 대비 초과</small><strong style="color:#6854e5">${pp(difference)}</strong></div>`;
+$('stockOnly').className=cls(only);
+$('stockOnly').textContent=pct(only);
+$('compareNote').innerHTML=`
+${unitName()} 기준 · 전체 자산은 주식과 현금을 포함합니다.<br>
+S&amp;P 500과 나스닥 종합지수(Composite)는 각각 전액 투자한 배당 제외 가상 가격지수입니다.<br>
+외부 입출금은 제외하고 매매는 내부 이동으로 처리합니다. 예시 순입출금은 ${money(0)}입니다.<br>
+고정 가상 환율 $1 = ₩1,450 · 실제 지수 미연동`;
+}
+const showTip=e=>{
+const rect=$('plot').getBoundingClientRect();
+const ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+const index=Math.max(0,Math.min(length-1,Math.round((ratio*600-left)/(right-left)*(length-1))));
+const p=points[index],d=dates[index];
+const change=vals[index]-historyAt(d-1);
+$('cursor').innerHTML=`<path d="M${p[0]} 4V181" stroke="#b0a4ee" stroke-dasharray="4 4"/>
+<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#705ae8" stroke="white" stroke-width="2"/>
+${compare?`<circle cx="${p[0]}" cy="${benchPoints[index][1]}" r="4.8" fill="#8995ad" stroke="white" stroke-width="2"/>
+<circle cx="${p[0]}" cy="${nasPoints[index][1]}" r="4.8" fill="#13a18c" stroke="white" stroke-width="2"/>`:''}`;
+$('tip').hidden=false;
+$('tip').innerHTML=compare?
+`${ymd(d)} (${wd(d)})<br>
+<span style="color:#c0b4ff">●</span> 전체 자산　<b>${a[index].toFixed(2)}</b> (${pct(a[index]-100)})<br>
+<span style="color:#c1c9da">●</span> S&amp;P 500　<b>${b[index].toFixed(2)}</b> (${pct(b[index]-100)})<br>
+<span style="color:#66e1c8">●</span> 나스닥 종합　<b>${c[index].toFixed(2)}</b> (${pct(c[index]-100)})<br>
+<span style="color:#d0d7e8">S&amp;P 500 대비 ${pp(a[index]-b[index])}</span>`:
+`${ymd(d)} (${wd(d)})<br><b>${money(vals[index])}</b><br><span style="color:${change>=0?'#ffabb1':'#a2c9ff'}">전일 ${signedMoney(change)}</span>`;
+const tipWidth=$('tip').offsetWidth;
+$('tip').style.left=Math.max(0,Math.min(rect.width-tipWidth,ratio*rect.width+(ratio>.5?-tipWidth-12:12)))+'px';
+};
+$('plot').onpointermove=showTip;
+$('plot').onpointerdown=showTip;
+$('plot').onpointerleave=()=>{$('tip').hidden=true;$('cursor').innerHTML=''};
+}
+
+function renderLog(){
+$('logNext').disabled=logOffset===0;
+$('logPrev').disabled=logOffset<=earliest+6;
+const oldScroll=$('days').scrollLeft;
+$('logSubtitle').textContent=`${ymd(logOffset-6)} ~ ${ymd(logOffset)} · ${currency} · 날짜를 선택해 상세 내역을 확인하세요.`;
+$('days').innerHTML=Array.from({length:7},(_,i)=>{
+const d=logOffset-6+i,a=historyAt(d),b=historyAt(d-1),r=(a/b-1)*100;
+return `<button class="logday ${selectedLog===d?'selected':''}" onclick="selectedLog=${d};renderLog()" aria-pressed="${selectedLog===d}">
+<span>${d===0?'오늘':md(d)+' '+wd(d)}</span><b class="${cls(r)}">${pct(r)}</b>
+<span class="logamount">${money(a)}</span></button>`;
+}).join('');
+const d=selectedLog,a=historyAt(d),b=historyAt(d-1);
+let note=`전일 대비 자산이 ${a>b?'증가':a<b?'감소':'유지'}했어요. 월말 자산과 연결한 가상 일별 기록입니다.`;
+if(d===0)note=`보유 6개 종목 중 ${stocks.filter(s=>s.price>s.prev).length}개 상승, ${stocks.filter(s=>s.price<s.prev).length}개 하락했어요. ${simCount?'모의 시세 '+simCount+'회 반영.':''}`;
+const tx=trades.find(t=>t.d===d);
+if(tx)note=`${stocks[tx.s].name} ${tx.q}주 매도 · 매도대금 ${money(tx.q*tx.sale)}을 현금으로 반영한 가상 거래입니다.`;
+$('logdetail').innerHTML=`<div><small>${ymd(d)} (${wd(d)}) 평가액</small><strong>${money(a)}</strong></div>
+<div><small>일간 변동</small><strong class="${cls(a-b)}">${signedMoney(a-b)}</strong></div><div class="note">${note}</div>`;
+$('days').scrollLeft=d===0?$('days').scrollWidth:oldScroll;
+}
+function moveLog(n){
+logOffset=Math.max(earliest+6,Math.min(0,logOffset+n));
+selectedLog=logOffset;renderLog();
+$('days').scrollLeft=$('days').scrollWidth;
+}
+let timer;
+function notify(t){
+$('toast').textContent=t;$('toast').hidden=false;
+clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2300);
+}
+function simulate(){
+const before=value();simCount++;
+const market=(Math.random()-.5)*.035;
+stocks.forEach(s=>s.price=Math.max(100,Math.round(s.price*(1+market+(Math.random()-.5)*.04)/100)*100));
+selectedLog=logOffset=0;allMonths=buildAllMonths();
+renderAssets();
+notify('모의 시세 반영 · 직전 대비 '+signedMoney(value()-before));
+}
+function resetSim(){
+stocks.forEach(s=>s.price=s.base);
+simCount=0;logOffset=selectedLog=0;
+allMonths=buildAllMonths();renderAssets();
+notify('처음 가상 시세로 돌아왔어요.');
+}
+
+const types=[
+{label:'실적 발표',short:'실적',color:'#7358e8',tint:'#f2efff',border:'#dcd4ff'},
+{label:'주요 뉴스',short:'뉴스',color:'#13a18c',tint:'#eaf9f5',border:'#bde8de'},
+{label:'기업 공시',short:'공시',color:'#e78a22',tint:'#fff5e6',border:'#f4d6a7'}
+];
+const raw=[
+[0,-3,1,'차세대 AI 가속기 공급 확대','신규 데이터센터 고객을 대상으로 차세대 AI 가속기 공급 물량을 확대한다는 가상 뉴스입니다.'],
+[0,0,0,'분기 실적 발표 · 데이터센터 매출 증가','가상 분기 매출 520억 달러, 영업이익 298억 달러를 기록했습니다. 데이터센터 매출이 전년 동기 대비 48% 증가했으며 다음 분기 매출 전망은 560억 달러입니다.'],
+[0,3,1,'신제품 기술 설명회','신규 GPU 아키텍처와 메모리 대역폭 개선 방안을 공개하는 가상 행사입니다.'],
+[1,-2,1,'클라우드 데이터센터 투자 확대','향후 3년간 120억 달러를 투자한다는 가상 계획입니다.'],
+[1,2,0,'분기 실적 발표 예정','클라우드 성장률, AI 서비스 매출 및 데이터센터 투자 규모가 주요 관심사입니다.'],
+[2,-1,1,'신규 기기 판매 동향 공개','프리미엄 제품 판매 비중이 전년보다 5%p 확대됐다는 가상 조사입니다.'],
+[2,3,0,'분기 실적 발표 예정','기기 출하량과 서비스 부문 영업이익률이 관전 포인트입니다.'],
+[3,-3,0,'월별 매출 및 사업 현황 발표','첨단 공정 수요에 힘입어 월 매출이 전년 대비 24% 증가했다는 가상 발표입니다.'],
+[3,1,1,'첨단 패키징 생산 계획 설명회','AI 반도체용 첨단 패키징 생산능력 확대 계획을 소개할 예정입니다.'],
+[4,-2,0,'분기 실적 발표 · AI 매출 확대','맞춤형 AI 반도체 및 네트워크 제품의 매출이 전년 대비 35% 증가한 가상 실적입니다.'],
+[4,0,1,'대형 고객사와 공급 계약 체결','클라우드 사업자와 차세대 네트워크 칩 공급 계약을 체결했다는 가상 뉴스입니다.'],
+[5,-1,1,'물류 자동화 설비 확대','물류센터에 로봇 설비를 추가 도입한다는 가상 계획입니다.'],
+[5,2,1,'클라우드 기술 콘퍼런스','자체 개발 AI 칩과 클라우드 서비스 업데이트를 소개할 예정입니다.'],
+[1,-8,0,'클라우드 사업 분기 보고','클라우드 부문 매출 성장률이 28%를 기록한 가상 실적입니다.'],
+[3,-6,1,'신규 공장 가동 소식','첨단 공정 신규 생산라인의 시험 가동을 시작했다는 가상 소식입니다.'],
+[5,-5,1,'배송 서비스 지역 확대','당일 배송 적용 지역을 확대한다는 가상 뉴스입니다.'],
+[2,5,1,'신제품 공개 행사','신규 기기의 디자인과 주요 기능을 소개할 가상 행사입니다.'],
+[4,7,0,'다음 분기 실적 설명회','AI 칩 공급 전망을 다룰 가상 설명회입니다.'],
+[0,9,1,'개발자 기술 세미나','AI 추론 최적화 기술을 소개하는 가상 세미나입니다.'],
+[0,-1,2,'최대 100억 달러 규모 자사주 매입 승인','이사회가 최대 100억 달러 규모의 신규 자사주 매입 프로그램을 승인했다는 가상 공시입니다. 실제 매입액은 승인 한도와 다를 수 있습니다.',
+[['공시 유형','자사주 매입'],['승인 한도','100억 달러'],['매입 기간','향후 12개월']]],
+[1,0,2,'분기 현금배당 주당 0.95달러 결정','주당 0.95달러의 분기 현금배당을 결정했다는 가상 공시입니다. 직전 분기 주당 0.90달러 대비 약 5.6% 증가했습니다. 예상 배당금은 자산에 반영하지 않았습니다.',
+[['공시 유형','현금배당'],['주당 배당금','0.95달러'],['예상 세전 배당금','DIV'],['배당 기준일',md(14)],['지급 예정일',md(30)],['직전 분기 대비','+5.56%']]],
+[2,-3,2,'임원 보유 주식 변동 보고','가상의 임원이 사전 수립한 거래 계획에 따라 보통주 2만 주를 매도한 공시 예시입니다.',
+[['공시 유형','내부자 거래'],['거래 수량','20,000주 매도'],['잔여 보유 수량','180,000주']]],
+[3,0,2,'첨단 공정 설비투자 45억 달러 승인','첨단 공정 생산라인과 패키징 설비 확충을 위해 45억 달러 규모의 투자를 승인했다는 가상 공시입니다.',
+[['공시 유형','신규 시설투자'],['투자 규모','45억 달러'],['투자 기간','18개월']]],
+[4,1,2,'장기 공급 계약 관련 공시 예정','가상 고객사와의 AI 네트워크 반도체 장기 공급 계약 세부 사항이 공개될 예정입니다.',
+[['공시 유형','주요 계약'],['공시 상태','제출 예정'],['예시 계약 기간','3년']]],
+[5,-2,2,'신규 회사채 50억 달러 발행 결정','물류센터 확장 및 클라우드 인프라 투자를 위한 회사채 발행을 결정했다는 가상 공시입니다.',
+[['공시 유형','채무증권 발행'],['발행 규모','50억 달러'],['만기 구성','5년물 · 10년물']]],
+[2,2,2,'정기 주주총회 관련 자료 제출 예정','정기 주주총회 주요 안건과 의결권 행사 절차를 안내하는 가상 자료입니다.',
+[['공시 유형','주주총회'],['예시 안건','이사 선임 외 2건'],['공시 상태','제출 예정']]],
+[0,-6,2,'주식 보상 프로그램 변경 보고','임직원 장기 성과 보상에 관한 주식 보상 프로그램 변경 가상 공시입니다.',
+[['공시 유형','주식 보상'],['적용 대상','임직원'],['적용 기간','3년']]],
+[1,6,2,'분기 보고서 제출 예정','매출과 영업이익, 현금흐름 및 사업 위험 요인이 포함된 가상 분기 보고서 제출 일정입니다.',
+[['공시 유형','정기 보고서'],['보고서 종류','분기 보고서'],['공시 상태','제출 예정']]]
+];
+const events=raw.map(([s,d,t,title,body,fields],id)=>({s,d,t,title,body,fields,id}));
+const defaultDisclosure=events.find(e=>e.t===2&&e.d===0).id;
+let chosen=defaultDisclosure,filter=-1;
+function styleType(t){
+const v=types[t];
+return `--tone:${v.color};--tint:${v.tint};--border:${v.border}`;
+}
+function typeBadge(t){
+const v=types[t];
+return `<span class="eventtype" style="${styleType(t)}"><i class="dot" style="background:${v.color}"></i>${v.label}</span>`;
+}
+function moveTime(n){timeOffset+=n;renderTime()}
+function setFilter(t){filter=t;renderTime()}
+function renderTime(){
+const start=timeOffset-3,end=timeOffset+3;
+const all=events.filter(e=>e.d>=start&&e.d<=end).sort((a,b)=>a.d-b.d||a.s-b.s);
+const visible=all.filter(e=>filter===-1||e.t===filter);
+if(!visible.some(e=>e.id===chosen)){
+chosen=(visible.find(e=>e.d===0&&e.t===2)||visible.find(e=>e.d===0)||visible[0]||{id:-1}).id;
+}
+$('range').textContent=`${ymd(start)} — ${ymd(end)}`;
+$('filters').innerHTML=[-1,0,1,2].map(t=>{
+const active=filter===t,n=t===-1?all.length:all.filter(e=>e.t===t).length;
+const style=t===-1?'--tone:#6651d8;--tint:#f1eeff;--border:#dad2ff':styleType(t);
+return `<button class="${active?'active':''}" style="${style}" onclick="setFilter(${t})" aria-pressed="${active}">
+${t===-1?'':`<i class="dot" style="background:${types[t].color}"></i>`}
+${t===-1?'전체':types[t].label} <b>${n}</b></button>`;
+}).join('');
+const days=Array.from({length:7},(_,i)=>start+i);
+let html=`<div class="trow"><div class="tname muted">보유 기업</div>
+${days.map(d=>`<div class="tday ${d===0?'now':''}"><span>${d===0?'오늘':wd(d)}</span><b>${date(d).getUTCDate()}</b></div>`).join('')}</div>`;
+stocks.forEach((s,i)=>{
+html+=`<div class="trow"><div class="tname">${company(s)}</div>
+${days.map(d=>{
+const matches=visible.filter(e=>e.s===i&&e.d===d);
+return `<div class="track ${d===0?'now':''}">
+${matches.map(e=>`<button class="point ${d>0?'future':''} ${chosen===e.id?'chosen':''}" style="--c:${types[e.t].color}"
+aria-label="${s.name} ${md(d)} ${types[e.t].label} ${e.title}" aria-pressed="${chosen===e.id}"
+title="${s.name} · ${e.title}" onclick="selectEvent(${e.id})">
+<span class="pointtext">${types[e.t].short}</span></button>`).join('')}</div>`;
+}).join('')}</div>`;
+});
+$('timeline').innerHTML=html;
+$('listTitle').textContent=filter===-1?'기간 내 전체 일정':`기간 내 ${types[filter].label}`;
+$('eventCount').textContent=visible.length+'건 · 가상 데이터';
+$('eventList').innerHTML=visible.length?visible.map(e=>`
+<button class="newsrow ${chosen===e.id?'selected':''}" style="${styleType(e.t)}" onclick="selectEvent(${e.id},true)">
+<span class="when">${md(e.d)}</span>${typeBadge(e.t)}
+<div><strong>${stocks[e.s].name} · ${e.title}</strong>
+<div class="sub">${wd(e.d)}요일${e.d>0?' · 예정':e.d===0?' · 오늘':''} · ${stocks[e.s].sym}</div></div>
+<span class="arrow">›</span></button>`).join(''):
+`<p class="sub" style="padding:20px 0">선택한 기간과 유형에 해당하는 가상 일정이 없습니다.</p>
+<button class="badge" onclick="filter=-1;timeOffset=0;chosen=defaultDisclosure;renderTime()">오늘의 전체 일정 보기</button>`;
+renderDetail();
+}
+function renderDetail(){
+const e=events[chosen],panel=$('eventDetail');
+panel.hidden=!e;
+if(!e)return;
+const s=stocks[e.s],t=types[e.t];
+panel.style.setProperty('--eventcolor',t.color);
+panel.style.setProperty('--eventborder',t.border);
+let filing='';
+if(e.t===2&&e.fields){
+filing=`<div class="filingbox">${e.fields.map(([label,v])=>`<div><small>${label}</small><strong>${v==='DIV'?money(s.qty*.95*FX):v}</strong></div>`).join('')}</div>
+<div class="filingnote">가상 공시입니다. 기업 발표 금액은 원문 통화를 유지하며 개인 자산은 선택한 통화로 환산합니다.</div>`;
+}
+panel.innerHTML=`
+<div class="flex">${company(s)}<span class="badge" style="background:${t.tint};color:${t.color}">가상 ${e.t===2?'공시':'예시'}</span></div>
+<div class="eventlabel" style="margin-top:19px">${typeBadge(e.t)}<span class="muted">${full(e.d)}</span>
+${e.d>0?'<span class="badge">예정</span>':e.d===0?'<span class="badge">오늘</span>':''}</div>
+<h2>${e.title}</h2><p>${e.body}</p>${filing}
+<div class="eventfoot">
+<div><small>현재 보유 수량</small><b>${s.qty}주</b></div>
+<div><small>현재가 · ${currency}</small><b>${money(s.price)}</b></div>
+<div><small>현재 평가액</small><b>${money(s.qty*s.price)}</b></div>
+<div><small>총자산 비중</small><b>${(s.price*s.qty/value()*100).toFixed(1)}%</b></div>
+<div><small>일간 변동액</small><b class="${cls(s.price-s.prev)}">${signedMoney((s.price-s.prev)*s.qty)}</b></div>
+<div><small>오늘 등락률</small><b class="${cls(s.price-s.prev)}">${pct((s.price/s.prev-1)*100)}</b></div>
+</div>`;
+}
+function selectEvent(id,fromList=false){
+chosen=id;renderTime();
+const detail=$('eventDetail'),e=events[id],rect=detail.getBoundingClientRect();
+if(fromList||rect.bottom>window.innerHeight||rect.top<0)detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+if(detail.animate)detail.animate([{background:types[e.t].tint},{background:'#ffffff'}],{duration:500});
+}
+
+function changeYear(y){
+if(![2025,2026].includes(y))return;
+reportYear=y;renderReport();
+}
+function renderReport(){
+months=allMonths.filter(m=>m.year===reportYear);
+const current=reportYear===2026;
+$('yearSelect').value=String(reportYear);
+$('prevYear').disabled=reportYear===2025;
+$('nextYear').disabled=current;
+$('reportDate').textContent=current?'2026.01.01 ~ 2026.12.21 · 12월 진행 중':'2025.01.01 ~ 2025.12.31 · 연간 가상 기록';
+$('reportTitle').textContent=reportYear+'년 월별 투자 손익';
+$('reportSub').textContent=current?'월초 대비 순손익 · 12월은 모의 시세 반영':'월초 대비 순손익 · 1월부터 12월까지';
+$('statementTitle').textContent=reportYear+'년 월별 자산 명세';
+$('yearRule').textContent=`${reportYear-1}년 12월 31일을 연초 자산 기준으로 사용합니다. ${current?'1~11월은 각 월말, 12월은 2026년 12월 21일 기준입니다.':'1~12월은 각 월말 기준입니다. 2025년 말 자산은 2026년 초 자산으로 그대로 이월됩니다.'} 모든 기간에 1달러당 1,450원의 가상 고정환율을 적용합니다.`;
+const initial=months[0].start,final=months[11].end;
+const net=final-initial,yr=net/initial*100;
+const positive=months.filter(m=>m.net>0).length;
+const best=months.reduce((a,b)=>a.rate>b.rate?a:b);
+const worst=months.reduce((a,b)=>a.rate<b.rate?a:b);
+$('kpis').innerHTML=`
+<div class="card kpi primary"><div class="kname">${reportYear}년 누적 손익</div><div class="kvalue ${cls(net)}">${signedMoney(net)}</div><div class="kdesc">연초 대비 <b class="${cls(yr)}">${pct(yr)}</b></div></div>
+<div class="card kpi"><div class="kname">${current?'현재 총자산':'연말 총자산'}</div><div class="kvalue">${money(final)}</div><div class="kdesc">연초 ${money(initial)}</div></div>
+<div class="card kpi"><div class="kname">수익을 기록한 달</div><div class="kvalue">${positive}<span style="font-size:16px;color:#929db0;font-weight:500"> / 12개월</span></div><div class="kdesc">${current?'12월 진행 중 포함':'12개월 전체 기준'}</div></div>
+<div class="card kpi"><div class="kname">최고 · 최저 수익률</div><div class="kvalue ${cls(best.rate)}">${best.m+1}월 ${pct(best.rate)}</div><div class="kdesc">${worst.m+1}월 <b class="${cls(worst.rate)}">${pct(worst.rate)}</b></div></div>`;
+$('reportunit').textContent=currency+' · 가상 포트폴리오';
+renderMonthlyChart();renderMonthlyTable();renderMonthDetail();
+}
+
+function compact(n){
+if(currency==='KRW')return sign(n)+(Math.abs(n)/10000).toLocaleString('ko-KR',{maximumFractionDigits:1});
+return sign(n)+Math.round(Math.abs(n)/FX).toLocaleString('en-US');
+}
+function niceStep(v){
+if(v<=0)return 1;
+const p=Math.pow(10,Math.floor(Math.log10(v)));
+for(const n of [1,1.5,2,2.5,3,4,5,6,8,10])if(n*p>=v)return n*p;
+return 10*p;
+}
+function renderMonthlyChart(){
+const svg=$('monthsvg');
+const W=1100,left=74,right=8,top=34,bottom=278;
+const col=(W-left-right)/12;
+const maxPositive=Math.max(0,...months.map(r=>Math.max(0,r.realized)+Math.max(0,r.unrealized)));
+const maxNegative=Math.max(0,...months.map(r=>Math.max(0,-r.realized)+Math.max(0,-r.unrealized)));
+const divisor=currency==='KRW'?10000:FX;
+const step=niceStep(Math.max(maxPositive,maxNegative)/divisor/3)*divisor;
+const positiveSteps=Math.max(1,Math.ceil(maxPositive/step));
+const negativeSteps=Math.max(1,Math.ceil(maxNegative/step));
+const maxY=step*positiveSteps,minY=-step*negativeSteps;
+const y=n=>top+(maxY-n)/(maxY-minY)*(bottom-top);
+const zero=y(0);
+const colors={rp:'#e34855',up:'#ffb5bb',rn:'#3475d8',un:'#a7c9fa'};
+let bg='',grid='',bars='';
+for(let i=0;i<12;i++){
+const x=left+col*i;
+if(selectedMonth===i)bg+=`<rect x="${x+3}" y="6" width="${col-6}" height="352" rx="11" fill="#f2efff"/>`;
+}
+for(let k=-negativeSteps;k<=positiveSteps;k++){
+const n=k*step;
+const label=(n/divisor).toLocaleString('ko-KR',{maximumFractionDigits:1});
+grid+=`<line x1="${left}" y1="${y(n)}" x2="${W-right}" y2="${y(n)}" stroke="${k===0?'#9da9be':'#e5eaf3'}" stroke-width="${k===0?1.5:1}" ${k===0?'':'stroke-dasharray="4 5"'}/>
+<text x="${left-12}" y="${y(n)+4}" fill="${k===0?'#63718a':'#919daf'}" text-anchor="end" font-size="11">${label}</text>`;
+}
+months.forEach((r,i)=>{
+const x=left+col*(i+.5),width=34;
+let pos=0,neg=0,segments='';
+const seg=(v,color)=>{
+if(!v)return;
+const from=v>=0?pos:neg,to=from+v;
+const y0=y(from),y1=y(to);
+segments+=`<rect x="${x-width/2}" y="${Math.min(y0,y1)}" width="${width}" height="${Math.abs(y1-y0)}" fill="${color}"/>`;
+if(v>=0)pos=to;else neg=to;
+};
+seg(r.realized,r.realized>=0?colors.rp:colors.rn);
+seg(r.unrealized,r.unrealized>=0?colors.up:colors.un);
+const netColor=r.net>0?colors.rp:r.net<0?colors.rn:'#7d889a';
+const labelY=pos>0?Math.max(16,y(pos)-10):zero-10;
+const label=`${reportYear}년 ${i+1}월 실현 ${signedMoney(r.realized)}, 미실현 ${signedMoney(r.unrealized)}, 순손익 ${signedMoney(r.net)}, 수익률 ${pct(r.rate)}`;
+bars+=`<g class="mgroup ${selectedMonth===i?'selected':''}" role="button" tabindex="0" aria-label="${label}" aria-pressed="${selectedMonth===i}" onclick="selectMonth(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMonth(${i})}">
+<title>${label}</title>
+<rect class="hit" x="${x-col/2+3}" y="6" width="${col-6}" height="350" rx="11" fill="transparent"/>
+${segments}
+<text x="${x}" y="${labelY}" font-size="12.5" text-anchor="middle" font-weight="750" fill="${netColor}">${compact(r.net)}</text>
+<text class="mname" x="${x}" y="308" text-anchor="middle">${i+1}월</text>
+<text x="${x}" y="330" text-anchor="middle" font-size="12.5" font-weight="700" fill="${netColor}">${pct(r.rate)}</text>
+${i===11&&reportYear===2026?`<text x="${x}" y="348" text-anchor="middle" font-size="10.5" fill="#8c79d9">진행 중</text>`:''}
+${selectedMonth===i?`<rect x="${x-14}" y="354" width="28" height="3" rx="1.5" fill="#7358e8"/>`:''}
+</g>`;
+});
+svg.innerHTML=bg+grid+bars;
+$('chartunit').textContent=currency==='KRW'?'단위 만원 · 막대 위 숫자는 월간 순손익':'단위 USD · 막대 위 숫자는 월간 순손익(달러 단위 반올림)';
+}
+
+function renderMonthlyTable(){
+$('monthrows').innerHTML=months.map((r,i)=>`
+<tr class="${selectedMonth===i?'selected':''}" onclick="selectMonth(${i},true)">
+<td><button class="monthbtn">${i+1}월${i===11&&reportYear===2026?'*':''}</button></td>
+<td>${money(r.start)}</td><td class="${cls(r.realized)}">${signedMoney(r.realized)}</td>
+<td class="${cls(r.unrealized)}">${signedMoney(r.unrealized)}</td>
+<td class="${cls(r.net)}"><b>${signedMoney(r.net)}</b></td>
+<td class="${cls(r.rate)}">${pct(r.rate)}</td>
+<td><b>${money(r.end)}</b></td><td>${money(r.cash)}</td>
+<td class="refcol"><span class="${cls(r.actual)}">${signedMoney(r.actual)}</span></td>
+</tr>`).join('');
+const first=months[0],last=months[11];
+const net=last.end-first.start;
+const realized=sum(months,'realized'),unrealized=sum(months,'unrealized'),actual=sum(months,'actual');
+$('yearfoot').innerHTML=`<tr>
+<td>연간</td><td>${money(first.start)}</td>
+<td class="${cls(realized)}">${signedMoney(realized)}</td>
+<td class="${cls(unrealized)}">${signedMoney(unrealized)}</td>
+<td class="${cls(net)}">${signedMoney(net)}</td>
+<td class="${cls(net)}">${pct(net/first.start*100)}</td>
+<td>${money(last.end)}</td><td>${money(last.cash)}</td>
+<td class="refcol"><span class="${cls(actual)}">${signedMoney(actual)}</span></td>
+</tr>`;
+}
+function keepBarVisible(id,i){
+const chart=$(id);
+const center=(74+(i+.5)*(1018/12))/1100*chart.scrollWidth;
+if(center<chart.scrollLeft+35||center>chart.scrollLeft+chart.clientWidth-35)
+chart.scrollTo({left:Math.max(0,center-chart.clientWidth/2),behavior:'smooth'});
+}
+function selectMonth(i,scroll=false){
+selectedMonth=i;
+renderMonthlyChart();renderMonthlyTable();renderMonthDetail();
+if(scroll)$('monthdetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+keepBarVisible('reportchart',i);
+}
+function renderMonthDetail(){
+const r=months[selectedMonth],i=r.m,t=r.operations[0],s=stocks[t.s];
+const current=reportYear===2026&&i===11;
+const endDay=current?21:new Date(Date.UTC(reportYear,i+1,0)).getUTCDate();
+const rc=r.realized>=0?'#e34855':'#3475d8';
+const uc=r.unrealized>=0?'#ffb5bb':'#a7c9fa';
+const calc=(q,a,b)=>`${q}주 × (${money(a)} − ${money(b)})`;
+const held=r.closeQty[t.s],contribution=r.contributions[t.s];
+const other=r.unrealized-contribution,soldPrior=t.q*(t.open-t.cost);
+let trade='';
+if(i===1){
+const exampleU=5*(t.close-t.open),exampleNet=exampleU+t.r;
+const rest=r.unrealized-exampleU;
+trade=`
+<div class="tradebox">
+<h3>애플 10주 중 5주를 매도한 경우 <span class="badge">부분 매도 예시</span></h3>
+<p style="margin-bottom:11px">월초 애플 ${r.openQty[t.s]}주 중 10주를 따로 살펴봅니다. 2월 ${t.day}일에 5주를 매도하고 나머지 5주는 월말까지 보유했습니다.</p>
+<div class="tradeline"><span>최초 매수가 / 월초 주가</span><b>${money(t.cost)} / ${money(t.open)}</b></div>
+<div class="tradeline"><span>매도가 / 월말 주가</span><b>${money(t.sale)} / ${money(t.close)}</b></div>
+<div class="tradeline"><span>실현 · ${calc(5,t.sale,t.open)}</span><b>${colored(t.r)}</b></div>
+<div class="tradeline"><span>미실현 · ${calc(5,t.close,t.open)}</span><b>${colored(exampleU)}</b></div>
+<div class="tradeline" style="border-top:1px solid #edf0f5;margin-top:6px;padding-top:10px"><span><b>예시 10주의 2월 합산 손익</b></span><b>${colored(exampleNet)}</b></div>
+<div class="tradeline"><span>나머지 애플 ${r.openQty[t.s]-10}주와 다른 종목의 평가변화</span><b>${colored(rest)}</b></div>
+<div class="tradeline"><span><b>전체 포트폴리오 2월 순손익</b></span><b>${colored(r.net)}</b></div>
+<div class="tradefoot">
+<b>매수가 기준 확정 손익은 ${signedMoney(t.a)}입니다.</b><br>
+${calc(5,t.sale,t.cost)} = ${signedMoney(t.a)}<br>
+이 중 ${signedMoney(soldPrior)}은 1월 말까지 이미 반영된 평가변화입니다. 2월 매도분에는 ${signedMoney(t.r)}만 반영합니다.
+</div></div>`;
+}else{
+trade=`
+<div class="tradebox">
+<h3>${i+1}월 ${t.day}일 · ${s.name} ${t.q}주 매도</h3>
+<div class="tradeline"><span>월초 ${r.openQty[t.s]}주 → 월말 ${held}주</span><b>매도대금 ${money(r.saleCash)}</b></div>
+<div class="tradeline"><span>실현 · ${calc(t.q,t.sale,t.open)}</span><b>${colored(t.r)}</b></div>
+<div class="tradeline"><span>미실현 · ${s.name} 잔여 ${held}주 평가변화</span><b>${colored(contribution)}</b></div>
+<div class="tradeline"><span>나머지 보유 종목 평가변화</span><b>${colored(other)}</b></div>
+<div class="tradefoot">
+매수가 기준 확정 손익 <b>${colored(t.a)}</b><br>
+${calc(t.q,t.sale,t.cost)} = ${signedMoney(t.a)}<br>
+월초 이전 평가변화 ${signedMoney(soldPrior)}은 이번 달 총손익에 중복 반영하지 않습니다.
+</div></div>`;
+}
+$('monthdetail').innerHTML=`
+<div class="flex" style="flex-wrap:wrap">
+<div><h3>${reportYear}년 ${i+1}월 성적 상세 ${current?'<span class="badge">진행 중</span>':''}</h3>
+<p class="sub">${reportYear}년 ${i+1}월 1일 ~ ${i+1}월 ${endDay}일 · ${currency}</p></div>
+<span class="badge">월초 자산 기준</span>
+</div>
+<div class="detailgrid">
+<div><span><i class="swatch" style="background:${rc}"></i>실현 손익</span><strong class="${cls(r.realized)}">${signedMoney(r.realized)}</strong><small>매도분 월간 기여</small></div>
+<div><span><i class="swatch" style="background:${uc}"></i>미실현 손익</span><strong class="${cls(r.unrealized)}">${signedMoney(r.unrealized)}</strong><small>보유분 월간 평가변화</small></div>
+<div><span>월간 총손익</span><strong class="${cls(r.net)}">${signedMoney(r.net)}</strong><small>실현 + 미실현</small></div>
+<div><span>월간 수익률</span><strong class="${cls(r.rate)}">${pct(r.rate)}</strong><small>총손익 ÷ 월초 자산</small></div>
+</div>
+${trade}
+<div class="calcbox"><span>월초 현금 ${money(r.cashStart)} + 매도대금 ${money(r.saleCash)}</span><b>월말 현금 ${money(r.cash)}</b></div>
+<div class="calcbox"><span>월말 주식 ${money(r.equity)} + 월말 현금 ${money(r.cash)}</span><b>월말 자산 ${money(r.end)}</b></div>
+<div class="calcbox" style="border-top:1px solid #e5e9f2;padding-top:13px"><span>수익률 계산</span><b>${signedMoney(r.net)} ÷ ${money(r.start)} × 100 = ${pct(r.rate)}</b></div>`;
+}
+
+// 배당금 탭의 가상 시연 데이터
+const DIV_AS_OF=Date.UTC(2026,5,1);
+const DIV_TAX=0.15;
+const divPlans=[
+{s:0,months:[1,4,7,10],day:8,dps25:0.08,dps26:0.10},
+{s:1,months:[3,6,9,12],day:11,dps25:0.83,dps26:0.95},
+{s:2,months:[2,5,8,11],day:14,dps25:0.25,dps26:0.28},
+{s:3,months:[1,4,7,10],day:17,dps25:0.72,dps26:0.88},
+{s:4,months:[3,6,9,12],day:27,dps25:0.58,dps26:0.68},
+{s:5,months:[],day:0,dps25:0,dps26:0}
+];
+function divHistoricalQty(s,year,m,day){
+const payment=Date.UTC(year,m,day);
+return stocks[s].qty+trades.filter(t=>
+t.s===s&&Date.UTC(t.year,t.m,t.day)>payment
+).reduce((a,t)=>a+t.q,0);
+}
+function buildDividendRows(year){
+return Array.from({length:12},(_,m)=>{
+const entries=divPlans.filter(p=>p.months.includes(m+1)).map(p=>{
+const when=Date.UTC(year,m,p.day);
+const paid=when<=DIV_AS_OF;
+const qty=paid?divHistoricalQty(p.s,year,m,p.day):stocks[p.s].qty;
+const dps=year===2025?p.dps25:p.dps26;
+const grossCents=Math.round(qty*dps*100);
+const taxCents=Math.round(grossCents*DIV_TAX);
+const netCents=grossCents-taxCents;
+return {
+s:p.s,day:p.day,year,m,paid,qty,dps,
+gross:grossCents/100*FX,
+tax:taxCents/100*FX,
+net:netCents/100*FX
+};
+}).sort((a,b)=>a.day-b.day);
+const paidEntries=entries.filter(e=>e.paid);
+const expectedEntries=entries.filter(e=>!e.paid);
+const paid=sum(paidEntries,'net'),expected=sum(expectedEntries,'net');
+return {
+m,entries,paidEntries,expectedEntries,paid,expected,
+total:paid+expected,gross:sum(entries,'gross'),tax:sum(entries,'tax')
+};
+});
+}
+let divRows=buildDividendRows(divYear);
+
+function changeDivYear(y){
+if(![2025,2026].includes(y))return;
+divYear=y;renderDividends();
+}
+function divStatus(paid){
+return `<span class="status ${paid?'paid':'expected'}">${paid?'수령':'예상'}</span>`;
+}
+function divFormat(n){return n===0?'—':money(n)}
+function divShort(n){return currency==='KRW'?num(n):'$'+(n/FX).toFixed(2)}
+function divCompanySum(entries,i){
+return entries.filter(e=>e.s===i).reduce((a,e)=>a+e.net,0);
+}
+
+function renderDividends(){
+divRows=buildDividendRows(divYear);
+$('divYearSelect').value=String(divYear);
+$('divPrev').disabled=divYear===2025;
+$('divNext').disabled=divYear===2026;
+$('divDate').textContent=divYear===2026?
+'2026년 6월 1일 기준 · 1~5월 수령, 6~12월 예상':
+'2025년 1~12월 가상 수령 기록 · 기준일 2026년 6월 1일';
+$('divTitle').textContent=divYear+'년 월별 배당금';
+$('divStatementTitle').textContent=divYear+'년 기업별 배당 명세';
+$('divUnit').textContent=currency+' · 세후 기준';
+const paid=sum(divRows,'paid'),expected=sum(divRows,'expected');
+const total=paid+expected;
+const paidCount=divRows.reduce((a,r)=>a+r.paidEntries.length,0);
+const expCount=divRows.reduce((a,r)=>a+r.expectedEntries.length,0);
+$('divKpis').innerHTML=`
+<div class="card kpi primary">
+<div class="kname">누적 수령 배당금</div>
+<div class="kvalue" style="color:#6450d8">${money(paid)}</div>
+<div class="kdesc">세후 · 가상 수령 ${paidCount}건</div>
+</div>
+<div class="card kpi">
+<div class="kname">남은 예상 배당금</div>
+<div class="kvalue">${money(expected)}</div>
+<div class="kdesc">${expCount?`가상 지급 예정 ${expCount}건`:'해당 연도 지급 완료 예시'}</div>
+</div>
+<div class="card kpi">
+<div class="kname">${expected?'연간 예상 합계':'연간 수령 합계'}</div>
+<div class="kvalue">${money(total)}</div>
+<div class="kdesc">${expected?'수령액 + 미수령 예상액':'세후 수령액 기준'}</div>
+</div>
+<div class="card kpi">
+<div class="kname">${expected?'월평균 예상 배당금':'월평균 수령 배당금'}</div>
+<div class="kvalue">${money(total/12)}</div>
+<div class="kdesc">연간 합계 ÷ 12개월</div>
+</div>`;
+$('companyLegend').innerHTML=divPlans.filter(p=>p.months.length).map(p=>{
+const s=stocks[p.s];
+return `<span><i class="swatch" style="background:${s.color}"></i>${s.name}</span>`;
+}).join('');
+$('divSchedule').innerHTML=divPlans.map(p=>{
+const s=stocks[p.s];
+const dps=divYear===2025?p.dps25:p.dps26;
+return p.months.length?
+`${s.name} · ${p.months.join('·')}월 ${p.day}일 · 주당 $${dps.toFixed(2)}`:
+`${s.name} · 가상 배당 없음`;
+}).join('<br>');
+renderDividendChart();
+renderDividendDetail();
+renderDividendTable();
+}
+
+function renderDividendChart(){
+const left=74,right=1092,top=38,bottom=276;
+const col=(right-left)/12;
+const divisor=currency==='KRW'?1:FX;
+const maxVal=Math.max(1,...divRows.flatMap(r=>[r.paid,r.expected]));
+const step=niceStep(maxVal/divisor/4)*divisor;
+const steps=Math.max(3,Math.ceil(maxVal/step));
+const maxY=steps*step;
+const y=v=>bottom-v/maxY*(bottom-top);
+
+// 예상 막대의 바탕과 빗금만 더 투명하게 조정
+const defs=stocks.map((s,i)=>`
+<pattern id="divPattern${i}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+<rect width="7" height="7" fill="${s.color}" fill-opacity=".12"/>
+<rect width="2.5" height="7" fill="${s.color}" fill-opacity=".38"/>
+</pattern>`).join('');
+
+let bg='',grid='',bars='';
+for(let k=0;k<=steps;k++){
+const v=k*step;
+const label=currency==='KRW'?num(v):'$'+(v/FX).toLocaleString('en-US',{maximumFractionDigits:2});
+grid+=`<line x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}" stroke="${k===0?'#aeb9cc':'#e5eaf3'}" stroke-width="${k===0?1.4:1}" ${k?'stroke-dasharray="4 5"':''}/>
+<text x="${left-11}" y="${y(v)+4}" font-size="11" fill="#8e9bb0" text-anchor="end">${label}</text>`;
+}
+divRows.forEach((r,i)=>{
+const x=left+col*(i+.5);
+if(i===divMonth)bg+=`<rect x="${x-col/2+3}" y="6" width="${col-6}" height="343" rx="11" fill="#f2efff"/>`;
+const mixed=r.paid>0&&r.expected>0;
+const groups=[];
+if(r.paidEntries.length)groups.push({paid:true,list:r.paidEntries,total:r.paid});
+if(r.expectedEntries.length)groups.push({paid:false,list:r.expectedEntries,total:r.expected});
+let segments='';
+groups.forEach((g,j)=>{
+const width=mixed?24:37;
+const center=mixed?x+(j===0?-15:15):x;
+let accumulated=0;
+g.list.slice().sort((a,b)=>a.s-b.s).forEach(e=>{
+const s=stocks[e.s];
+const upper=accumulated+e.net;
+const segmentHeight=y(accumulated)-y(upper);
+segments+=`<rect x="${center-width/2}" y="${y(upper)}" width="${width}" height="${segmentHeight}"
+fill="${g.paid?s.color:'url(#divPattern'+e.s+')'}"
+stroke="${g.paid?'white':s.color}"
+stroke-opacity="${g.paid?1:.35}"
+stroke-width="${g.paid?.8:1}">
+<title>${s.name} · ${g.paid?'수령':'예상'} ${money(e.net)}</title></rect>`;
+accumulated=upper;
+});
+segments+=`<text x="${center}" y="${Math.max(17,y(accumulated)-10-(mixed&&j===1?14:0))}" font-size="${mixed?9:11.5}" fill="${g.paid?'#37465f':'#7358e8'}" font-weight="700" text-anchor="middle">${divShort(g.total)}</text>`;
+});
+const state=mixed?'수령 / 예상':r.expected>0?'예상':r.paid>0?'수령':'없음';
+const label=`${divYear}년 ${i+1}월 배당금 수령 ${money(r.paid)}, 예상 ${money(r.expected)}`;
+bars+=`<g class="mgroup ${i===divMonth?'selected':''}" role="button" tabindex="0" aria-label="${label}" aria-pressed="${i===divMonth}" onclick="selectDivMonth(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDivMonth(${i})}">
+<title>${label}</title>
+<rect class="hit" x="${x-col/2+3}" y="6" width="${col-6}" height="343" rx="11" fill="transparent"/>
+${segments}
+<text class="mname" x="${x}" y="301" text-anchor="middle">${i+1}월</text>
+<text x="${x}" y="323" text-anchor="middle" fill="${r.expected>0?'#8069db':'#26866f'}" font-weight="600" font-size="11.5">${state}</text>
+${divMonth===i?`<rect x="${x-14}" y="338" width="28" height="3" rx="1.5" fill="#7358e8"/>`:''}
+</g>`;
+});
+if(divYear===2026){
+const divider=left+5*col;
+grid+=`<line x1="${divider}" x2="${divider}" y1="27" y2="277" stroke="#b9afea" stroke-dasharray="4 5"/>
+<text x="${divider-12}" y="17" fill="#8190a8" font-size="11" text-anchor="end">수령</text>
+<text x="${divider+12}" y="17" fill="#8069db" font-size="11" text-anchor="start">예상 →</text>`;
+}
+$('divSvg').innerHTML=`<defs>${defs}</defs>`+bg+grid+bars;
+$('divChartUnit').textContent=currency==='KRW'?'단위 원 · 월별 세후 금액':'단위 USD · 월별 세후 금액';
+}
+
+function selectDivMonth(i,scroll=false){
+divMonth=i;
+renderDividendChart();
+renderDividendDetail();
+renderDividendTable();
+keepBarVisible('divChartScroll',i);
+if(scroll)$('divDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderDividendDetail(){
+const r=divRows[divMonth];
+const status=(r.paidEntries.length?divStatus(true):'')+' '+(r.expectedEntries.length?divStatus(false):'');
+$('divDetail').innerHTML=`
+<div class="flex" style="flex-wrap:wrap">
+<div><h3>${divYear}년 ${divMonth+1}월 배당 상세</h3>
+<p class="sub">가상 지급 ${r.entries.length}건 · ${currency} · 세후 기준</p></div>
+<div>${status}</div>
+</div>
+<div class="detailgrid">
+<div><span>세전 합계</span><strong>${money(r.gross)}</strong><small>주당 배당 × 수량</small></div>
+<div><span>가상 원천징수</span><strong>${money(r.tax)}</strong><small>일괄 15% 가정</small></div>
+<div><span>세후 수령액</span><strong style="color:#16856c">${money(r.paid)}</strong><small>입금 완료 예시</small></div>
+<div><span>세후 예상액</span><strong class="divmoney">${money(r.expected)}</strong><small>미수령 예상 금액</small></div>
+</div>
+<div class="divdetailtable tablewrap">
+<table>
+<thead><tr><th>기업</th><th>가상 지급일</th><th>수량</th><th>주당 배당</th><th>세전 금액</th><th>세금</th><th>세후 금액</th><th>구분</th></tr></thead>
+<tbody>${r.entries.map(e=>`
+<tr>
+<td>${company(stocks[e.s])}</td>
+<td>${e.year}.${pad(e.m+1)}.${pad(e.day)}</td>
+<td>${e.qty}주</td>
+<td>$${e.dps.toFixed(2)}</td>
+<td>${money(e.gross)}</td>
+<td>${money(e.tax)}</td>
+<td><b>${money(e.net)}</b></td>
+<td>${divStatus(e.paid)}</td>
+</tr>`).join('')}</tbody>
+</table>
+</div>
+<div class="calcbox">
+<span>${r.expected>0?'예상액은 현재 가상 보유 수량을 기준으로 계산했습니다.':'가상 지급일 당시의 예시 보유 수량을 사용했습니다.'}</span>
+<b>세후 ${r.expected>0?'예상 포함 ':''}합계 ${money(r.total)}</b>
+</div>`;
+}
+
+function renderDividendTable(){
+const companyHeads=stocks.map(s=>`<th><i class="dot" style="background:${s.color};margin-right:4px"></i>${s.sym}</th>`).join('');
+$('divHead').innerHTML=`<tr><th>월</th><th>구분</th>${companyHeads}<th>세후 수령액</th><th>세후 예상액</th><th>합계</th></tr>`;
+$('divRows').innerHTML=divRows.map((r,i)=>{
+const groups=[];
+if(r.paidEntries.length)groups.push({paid:true,entries:r.paidEntries});
+if(r.expectedEntries.length)groups.push({paid:false,entries:r.expectedEntries});
+if(!groups.length)groups.push({paid:null,entries:[]});
+return groups.map(g=>{
+const total=sum(g.entries,'net');
+return `<tr class="${i===divMonth?'selected':''}" onclick="selectDivMonth(${i},true)">
+<td><button class="monthbtn">${i+1}월</button></td>
+<td>${g.paid===null?'—':divStatus(g.paid)}</td>
+${stocks.map((s,k)=>`<td>${divFormat(divCompanySum(g.entries,k))}</td>`).join('')}
+<td style="color:#16856c">${g.paid?money(total):'—'}</td>
+<td class="divmoney">${g.paid===false?money(total):'—'}</td>
+<td><b>${money(total)}</b></td>
+</tr>`;
+}).join('');
+}).join('');
+const entries=divRows.flatMap(r=>r.entries);
+$('divFoot').innerHTML=`<tr>
+<td>연간</td><td>${divYear===2026?'예상 포함':'수령'}</td>
+${stocks.map((s,i)=>`<td>${divFormat(divCompanySum(entries,i))}</td>`).join('')}
+<td style="color:#16856c">${money(sum(divRows,'paid'))}</td>
+<td class="divmoney">${money(sum(divRows,'expected'))}</td>
+<td>${money(sum(divRows,'total'))}</td></tr>`;
+}
+
+renderAssets();
+</script>
+</body>
+</html>
